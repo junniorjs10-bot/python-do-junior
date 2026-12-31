@@ -4776,6 +4776,893 @@ UNITS.push({"id": "u49", "r": "r13", "title": "pytest: testes automáticos", "ic
 UNITS.push({"id": "u50", "r": "r13", "title": "venv e pip: ambientes e pacotes", "icon": "📦", "xp": 40, "bonus": 1, "learn": [{"h": "Um ambiente por projeto", "p": "O <b>pip</b> instala bibliotecas. O <b>venv</b> cria um ambiente isolado por projeto, pra versões de um projeto não bagunçarem outro. O arquivo <code>requirements.txt</code> lista o que o projeto precisa.", "code": "python -m venv .venv\n# ativar no Windows:\n.venv\\Scripts\\activate\n\npip install pandas requests\npip freeze > requirements.txt", "tip": "Em outro computador, <code>pip install -r requirements.txt</code> monta o mesmo ambiente.", "ro": 1}, {"h": "Por que isolar importa", "p": "Sem ambiente, tudo vai para o mesmo lugar e versões brigam entre si. Com um ambiente por projeto, você atualiza uma biblioteca num lugar sem quebrar os outros, e consegue repetir a instalação em qualquer máquina.", "code": "# ver o que está instalado\npip list\n\n# desinstalar\npip uninstall requests", "ro": 1}], "steps": [{"k": "quiz", "q": "Para que serve o pip?", "opts": ["Rodar testes", "Criar commits", "Desenhar gráficos", "Instalar bibliotecas"], "a": 3, "why": "pip é o instalador de pacotes do Python."}, {"k": "quiz", "q": "Qual o motivo de usar um venv por projeto?", "opts": ["Deixar o código mais rápido", "Isolar as versões das bibliotecas de cada projeto", "Evitar usar o pip", "Guardar senhas com segurança"], "a": 1, "why": "Cada projeto tem as suas versões, sem interferir nos outros."}, {"k": "quiz", "q": "O que o <code>requirements.txt</code> guarda?", "opts": ["As senhas do projeto", "O histórico de commits", "As imagens do gráfico", "A lista de bibliotecas que o projeto precisa"], "a": 3, "why": "Com ele, outra pessoa instala tudo com <code>pip install -r requirements.txt</code>."}]});
 UNITS.push({"id": "u51", "r": "r13", "title": "Threads, asyncio e sqlite3", "icon": "⚙️", "xp": 40, "bonus": 1, "learn": [{"h": "Fazer várias coisas \"ao mesmo tempo\"", "p": "<b>Threads</b> e <b>asyncio</b> servem para o programa não ficar parado esperando (internet, arquivo). O <code>asyncio</code> usa <code>async</code> e <code>await</code>: enquanto uma tarefa espera, outra anda. Ideal para muitas esperas, como baixar várias páginas.", "code": "import asyncio\n\nasync def buscar(n):\n    await asyncio.sleep(1)   # simula espera\n    return n * 2\n\nasync def main():\n    r = await asyncio.gather(buscar(1), buscar(2), buscar(3))\n    print(r)   # [2, 4, 6] em ~1s, não 3s\n\nasyncio.run(main())", "tip": "Cuidado: tarefas de muito cálculo não ganham com threads no Python. Aí se usa multiprocessing.", "ro": 1}, {"h": "sqlite3: banco de dados em um arquivo", "p": "O <code>sqlite3</code> já vem no Python: um banco SQL completo guardado num único arquivo. É a evolução natural do que você fez com SQL na unidade de banco de dados.", "code": "import sqlite3\n\ncon = sqlite3.connect(\"loja.db\")\ncon.execute(\"CREATE TABLE IF NOT EXISTS item (nome TEXT, preco REAL)\")\ncon.execute(\"INSERT INTO item VALUES (?, ?)\", (\"caneta\", 2.5))\ncon.commit()\nfor linha in con.execute(\"SELECT * FROM item\"):\n    print(linha)", "tip": "Use sempre <code>?</code> com uma tupla, e nunca junte texto de usuário direto no SQL. Isso evita injeção de SQL.", "ro": 1}], "steps": [{"k": "quiz", "q": "Qual a ideia do <code>await</code> no asyncio?", "opts": ["Parar o programa até o fim", "Apagar a tarefa atual", "Enquanto uma tarefa espera, outra pode andar", "Rodar o código em outro computador"], "a": 2, "why": "O <code>await</code> libera o programa para fazer outra coisa durante a espera."}, {"k": "quiz", "q": "Por que usar <code>?</code> nos comandos do sqlite3?", "opts": ["Evita injeção de SQL ao passar valores como parâmetros", "Deixa o banco mais bonito", "É obrigatório para criar tabelas", "Faz o commit automático"], "a": 0, "why": "Os parâmetros são tratados como dados, não como parte do comando SQL."}, {"k": "quiz", "q": "O sqlite3 guarda o banco em:", "opts": ["Um servidor obrigatório na internet", "Apenas na memória, e some ao fechar", "Um único arquivo no seu computador", "Dentro de uma lista do Python"], "a": 2, "why": "SQLite é um banco embutido: tudo fica em um arquivo como loja.db."}]});
 
+/* Lousa v2: vídeo-aulas animadas e interativas. Lousa.play(aula,{onDone,onClose,accent}) */
+(function(){
+var CSS=[
+'#lsa{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;color:#eaf0ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#1b2a55 0,transparent 60%),radial-gradient(900px 500px at 100% 110%,#2a1646 0,transparent 55%),#0a0f1e}',
+'#lsa.on{display:flex}#lsa *{box-sizing:border-box}',
+'#lsa .lt{display:flex;align-items:center;gap:8px;padding:10px 12px}#lsa .lt b{flex:1;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'#lsa button{font:inherit;color:#eaf0ff;background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:8px 12px;cursor:pointer}#lsa button:active{transform:scale(.96)}',
+'#lsa .lp{height:4px;margin:0 12px;background:#ffffff18;border-radius:9px;overflow:hidden}#lsa .lp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--la),#fff8);transition:width .5s}',
+'#lsa .sc{flex:1;overflow-y:auto;margin:10px 12px;padding:18px 16px 40px;border-radius:22px;background:#ffffff0a;border:1px solid #ffffff1a;backdrop-filter:blur(6px);scroll-behavior:smooth}',
+'#lsa .el{margin:0 0 16px;animation:lspop .55s cubic-bezier(.2,.9,.3,1.2) both}.inst .el,.inst .el *{animation-duration:0s!important;animation-delay:0s!important}',
+'@keyframes lspop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}',
+'@keyframes lswipe{from{width:0}to{width:100%}}@keyframes lsdraw{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}',
+'@keyframes lsmv{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}@keyframes lsbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}',
+'#lsa .h{font-size:1.55rem;font-weight:800;line-height:1.2;letter-spacing:-.01em}#lsa .h:after{content:"";display:block;height:5px;border-radius:9px;margin-top:8px;background:linear-gradient(90deg,var(--la),#ff7ad9);animation:lswipe .9s .2s both}',
+'#lsa .b{display:flex;gap:10px;font-size:1.12rem;line-height:1.4;align-items:flex-start}#lsa .b:before{content:"";flex:none;width:12px;height:12px;border-radius:50%;margin-top:.45em;background:var(--la);box-shadow:0 0 12px var(--la)}',
+'#lsa .note{display:flex;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ffd16622,#ff7ad922);border:1px solid #ffd16655;font-size:1.05rem;line-height:1.4}',
+'#lsa .code{position:relative;background:#050914;border:1px solid #ffffff22;border-radius:14px;padding:30px 14px 12px;font:.95rem/1.5 ui-monospace,Consolas,monospace;color:#9be9a8;white-space:pre-wrap;word-break:break-word;overflow:auto}#lsa .code:before{content:"● ● ●";position:absolute;left:12px;top:7px;font-size:.6rem;letter-spacing:3px;color:#ff6b6b}',
+'#lsa .cards{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}#lsa .cd{flex:1 1 90px;min-width:84px;padding:12px 8px;border-radius:16px;text-align:center;background:linear-gradient(160deg,#ffffff18,#ffffff08);border:1px solid #ffffff26;font-weight:700;font-size:1rem;animation:lspop .55s both}#lsa .cd .em{display:block;font-size:2rem;line-height:1.2;animation:lsbob 2.4s ease-in-out infinite}#lsa .cd small{display:block;font-weight:500;opacity:.75;margin-top:4px;font-size:.8rem}',
+'#lsa .flow .cd{flex:1 1 66px;min-width:66px;padding:10px 4px;font-size:.85rem}#lsa .ar{font-size:1.6rem;color:var(--la);animation:lspop .5s both}#lsa .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}',
+'#lsa table{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;font-size:.98rem}#lsa th{background:var(--la);color:#04101a;text-align:left;padding:9px 10px}#lsa td{padding:9px 10px;background:#ffffff0d;border-top:1px solid #ffffff14;animation:lspop .5s both}',
+'#lsa .dr{width:100%;height:auto;background:#050a18;border-radius:16px;border:1px solid #ffffff1f}#lsa .dr .it{animation:lspop .6s both;transform-box:fill-box;transform-origin:center}#lsa .dr text{font-family:system-ui,sans-serif;fill:#eaf0ff}',
+'#lsa .qz{padding:14px;border-radius:18px;background:#ffffff10;border:2px solid var(--la)}#lsa .qz .q{font-weight:800;font-size:1.12rem;margin-bottom:10px}#lsa .qz .o{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 12px;font-size:1rem}#lsa .qz .o.ok{background:#22c55e44;border-color:#22c55e}#lsa .qz .o.no{background:#ef444444;border-color:#ef4444}#lsa .qz .w{margin-top:8px;font-size:.98rem;line-height:1.4;animation:lspop .4s both}',
+'#lsa .bits{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#lsa .bit{width:38px;padding:8px 0;text-align:center;font:700 1.2rem ui-monospace,monospace}#lsa .bit.on{background:var(--la);color:#04101a;box-shadow:0 0 14px var(--la)}#lsa .bw{text-align:center;font-size:.72rem;opacity:.7;width:38px}#lsa .bv{text-align:center;font-size:2.2rem;font-weight:800;margin:10px 0}',
+'#lsa .cap{margin:0 12px;padding:10px 14px;border-radius:14px;background:#000a;font-size:1rem;line-height:1.35;min-height:3.3em;text-align:center}',
+'#lsa .ct{display:flex;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}#lsa .ct .pl{flex:1;max-width:200px;background:var(--la);color:#04101a;font-weight:800;border:0}',
+'#lsa .tr{flex:1;overflow-y:auto;padding:16px}#lsa .tr p{line-height:1.5;opacity:.9}'
+].join('');
+var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+var root=document.createElement('div');root.id='lsa';document.body.appendChild(root);
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+var voice=null,venv=null;function pick(){try{var v=speechSynthesis.getVoices()||[];voice=v.filter(function(x){return /^pt[-_]BR/i.test(x.lang)})[0]||v.filter(function(x){return /^pt/i.test(x.lang)})[0]||null;venv=v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}catch(e){}}
+try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
+var pref={rate:1,mute:false};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem('lousa-pref')||'{}'))}catch(e){}
+function sp(){try{localStorage.setItem('lousa-pref',JSON.stringify(pref))}catch(e){}}
+var cur=null;
+var TT=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('tts').then(function(t){TT=t||null}).catch(function(){})}catch(e){}
+function SV(c){return document.createElementNS('http://www.w3.org/2000/svg',c)}
+function play(aula,o){o=o||{};stop();
+ var steps=aula.steps,i=-1,playing=true,timer=null,gen=0,hold=false,acc=o.accent||'#22d3ee';
+ root.style.setProperty('--la',acc);root.classList.add('on');
+ root.innerHTML='<div class="lt"><button id="lsx" aria-label="Fechar">✕</button><b>'+esc(aula.title)+'</b><button id="lst" title="Testar voz">🔈</button><button id="lsm">'+(pref.mute?'🔇':'🔊')+'</button><button id="lsr">'+pref.rate+'x</button></div><div class="lp"><i id="lsp"></i></div><div class="sc" id="lsb"></div><div class="cap" id="lsc"></div><div class="ct"><button id="lsv">⏮</button><button class="pl" id="lsq">⏸ Pausar</button><button id="lsn">⏭</button></div>';
+ var B=document.getElementById('lsb'),Cp=document.getElementById('lsc');
+ function cancel(){try{speechSynthesis.cancel()}catch(e){}try{if(TT)TT.stop()}catch(e){}}
+ function say(t,nohold){gen++;var g=gen;clearTimeout(timer);cancel();
+  var wait=Math.max(2200,t.replace(/[«»]/g,'').length*66/pref.rate)+400;
+  function adv(){if(g===gen&&playing&&!hold)next(true)}
+  if(window.__LFAST){timer=setTimeout(adv,0);return}
+  function hard(ms){clearTimeout(timer);timer=setTimeout(function(){cancel();adv()},ms)}
+  if(!pref.mute&&TT){try{var lines=[];t.split(/«([^»]*)»/).forEach(function(x,ix){if(x.trim())lines.push({text:x,language:ix%2===1?'en':'pt-BR'})});if(!lines.length)lines.push({text:' ',language:'pt-BR'});var okd=false;TT.speak(lines,{rate:Math.min(1.5,Math.max(0.7,pref.rate))}).then(function(){okd=true;if(g===gen){clearTimeout(timer);timer=setTimeout(adv,600)}}).catch(function(e){if(g!==gen)return;if(e&&e.code==='not_granted')TT=null;hard(Math.max(900,wait*0.6))});hard(wait*2+9000);return}catch(e){}}
+  if(pref.mute||!window.speechSynthesis||!window.SpeechSynthesisUtterance){hard(wait+500);return}
+  try{var segs=t.split(/«([^»]*)»/),us=[];segs.forEach(function(x,ix){if(!x.trim())return;var q=new SpeechSynthesisUtterance(x);var en=ix%2===1;q.lang=en?'en-US':'pt-BR';if(en){if(venv)q.voice=venv}else if(voice)q.voice=voice;q.rate=pref.rate*(en?0.9:1);us.push(q)});if(!us.length)us.push(new SpeechSynthesisUtterance(' '));
+   var u=us[us.length-1],started=false,t0=Date.now(),finished=false;us[0].onstart=function(){started=true};
+   function fin(){if(finished)return;finished=true;var el=Date.now()-t0,min=wait*0.5;clearTimeout(timer);timer=setTimeout(adv,el<min?min-el+400:600)}
+   u.onend=fin;u.onerror=fin;us.forEach(function(q){speechSynthesis.speak(q)});hard(wait*1.5+2500);
+   setTimeout(function(){if(g===gen&&!started&&!finished){finished=true;cancel();var mb=document.getElementById('lsm');if(mb&&!pref.mute)mb.textContent='🔇 sem voz';hard(wait+500-1600)}},1600);
+  }catch(e){hard(wait+500)}}
+ function el(cls,html){var d=document.createElement('div');d.className='el '+(cls||'');if(html!=null)d.innerHTML=html;return d}
+ function pal(j){return ['#22d3ee','#a78bfa','#f472b6','#fbbf24','#34d399','#fb7185'][j%6]}
+ function drawSvg(cfg,inst){var W=cfg.w||320,H=cfg.h||200,s=SV('svg');s.setAttribute('viewBox','0 0 '+W+' '+H);s.setAttribute('class','dr');
+  var defs=SV('defs'),m=SV('marker');m.setAttribute('id','lsah');m.setAttribute('markerWidth','8');m.setAttribute('markerHeight','8');m.setAttribute('refX','6');m.setAttribute('refY','4');m.setAttribute('orient','auto');var pp=SV('path');pp.setAttribute('d','M0,0 L8,4 L0,8 z');pp.setAttribute('fill','#fff');m.appendChild(pp);defs.appendChild(m);s.appendChild(defs);
+  (cfg.items||[]).forEach(function(it,j){var g=SV('g'),at=it.at!=null?it.at:j*0.45,c=it.c||pal(j);g.setAttribute('class','it');g.style.animationDelay=at+'s';
+   var t=it.t;
+   function txt(x,y,str,sz,col,anchor){String(str).split('\n').forEach(function(ln,k,arr){var e=SV('text');e.setAttribute('x',x);e.setAttribute('y',y+(k-(arr.length-1)/2)*(sz*1.2));e.setAttribute('text-anchor',anchor||'middle');e.setAttribute('dominant-baseline','middle');e.setAttribute('font-size',sz);e.setAttribute('font-weight','700');if(col)e.setAttribute('fill',col);e.textContent=ln;g.appendChild(e)})}
+   if(t==='box'){var r=SV('rect');r.setAttribute('x',it.x);r.setAttribute('y',it.y);r.setAttribute('width',it.w);r.setAttribute('height',it.h);r.setAttribute('rx',it.r||12);r.setAttribute('fill',c+'33');r.setAttribute('stroke',c);r.setAttribute('stroke-width',2.5);g.appendChild(r);if(it.txt)txt(it.x+it.w/2,it.y+it.h/2,it.txt,it.sz||13)}
+   else if(t==='circle'){var ci=SV('circle');ci.setAttribute('cx',it.x);ci.setAttribute('cy',it.y);ci.setAttribute('r',it.r||24);ci.setAttribute('fill',c+'33');ci.setAttribute('stroke',c);ci.setAttribute('stroke-width',2.5);g.appendChild(ci);if(it.txt)txt(it.x,it.y,it.txt,it.sz||12)}
+   else if(t==='text'){txt(it.x,it.y,it.txt,it.sz||14,it.c,it.a)}
+   else if(t==='emoji'){txt(it.x,it.y,it.e,it.sz||34)}
+   else if(t==='arrow'||t==='line'){var l=SV('path');l.setAttribute('d','M'+it.x1+','+it.y1+' L'+it.x2+','+it.y2);l.setAttribute('stroke',it.c||'#fff');l.setAttribute('stroke-width',2.5);l.setAttribute('fill','none');l.setAttribute('stroke-dasharray','200');l.style.animation='lsdraw .8s '+at+'s both';if(t==='arrow')l.setAttribute('marker-end','url(#lsah)');g.appendChild(l);g.style.animation='none';if(it.txt)txt((it.x1+it.x2)/2,(it.y1+it.y2)/2-9,it.txt,11,'#fde68a')}
+   if(it.mv){var dx=it.mv[0]-(it.x||it.x1||0),dy=it.mv[1]-(it.y||it.y1||0);g.style.setProperty('--dx',dx+'px');g.style.setProperty('--dy',dy+'px');g.style.animation='lspop .6s '+at+'s both, lsmv '+(it.dur||2)+'s '+(at+0.6)+'s ease-in-out both'+(it.loop?' infinite alternate':'')}
+   s.appendChild(g)});
+  return s}
+ function draw(s,inst){var k=s[0],d;
+  if(k==='clr'){B.innerHTML='';return null}
+  if(k==='h')d=el('h',esc(s[1]));
+  else if(k==='b')d=el('b',esc(s[1]));
+  else if(k==='note')d=el('note','<span>💡</span><span>'+esc(s[1])+'</span>');
+  else if(k==='code'){d=el('code','');var full=s[1];if(inst)d.textContent=full;else{var n=0,tm=Math.max(900,Math.min(3500,full.length*40));var iv=setInterval(function(){n=Math.min(full.length,n+Math.max(1,Math.ceil(full.length/(tm/40))));d.textContent=full.slice(0,n);if(n>=full.length)clearInterval(iv);if(!root.classList.contains('on'))clearInterval(iv)},40)}}
+  else if(k==='row'||k==='flow'||k==='icons'){d=el(k==='flow'?'flow':'cards','');s[1].forEach(function(t,j){if(j&&k==='flow'){var a=document.createElement('span');a.className='ar';a.style.animationDelay=(j*0.35-0.15)+'s';a.textContent='➜';d.appendChild(a)}var x=document.createElement('div');x.className='cd';x.style.animationDelay=(j*0.35)+'s';x.style.borderColor=pal(j);
+    if(typeof t==='string'){var m=t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);x.innerHTML=m?'<span class="em">'+m[1]+'</span>'+esc(m[2]):esc(t)}else{x.innerHTML='<span class="em">'+esc(t[0])+'</span>'+esc(t[1])+(t[2]?'<small>'+esc(t[2])+'</small>':'')}d.appendChild(x)})}
+  else if(k==='tbl'){d=el('','');var h='<table>';s[1].forEach(function(r,ri){h+='<tr>'+r.map(function(c){return ri?'<td style="animation-delay:'+(ri*0.3)+'s">'+esc(c)+'</td>':'<th>'+esc(c)+'</th>'}).join('')+'</tr>'});d.innerHTML=h+'</table>'}
+  else if(k==='draw'){d=el('','');d.appendChild(drawSvg(s[1],inst))}
+  else if(k==='bits'){d=el('','');var nb=s[1]||8,val=0;d.innerHTML='<div class="bv"></div><div class="bits"></div>';var bw=d.querySelector('.bits'),bv=d.querySelector('.bv'),bs=[];function up(){val=0;bs.forEach(function(b,j){if(b.on)val+=Math.pow(2,nb-1-j)});bv.textContent=val}
+   for(var j=0;j<nb;j++){(function(j){var c=document.createElement('div');var b=document.createElement('button');b.className='bit';b.textContent='0';b.on=false;b.onclick=function(){b.on=!b.on;b.textContent=b.on?'1':'0';b.classList.toggle('on',b.on);up()};bs.push(b);var w=document.createElement('div');w.className='bw';w.textContent=Math.pow(2,nb-1-j);c.appendChild(b);c.appendChild(w);bw.appendChild(c)})(j)}up()}
+  else if(k==='quiz'){d=el('qz','');d.innerHTML='<div class="q">🧠 '+esc(s[1])+'</div>';var opts=s[2],right=s[3],ans=false;opts.forEach(function(t,j){var b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=function(){if(ans)return;ans=true;b.classList.add(j===right?'ok':'no');if(j!==right)d.querySelectorAll('.o')[right].classList.add('ok');var w=document.createElement('div');w.className='w';w.textContent=(j===right?'✅ Isso! ':'❌ Quase. ')+s[4];d.appendChild(w);hold=false;say((j===right?'Isso mesmo. ':'Quase. ')+s[4])};d.appendChild(b)});
+   if(inst||window.__LFAST){d.querySelectorAll(".o")[right].classList.add("ok");var w2=document.createElement('div');w2.className='w';w2.textContent=s[4];d.appendChild(w2)}else hold=true}
+  B.appendChild(d);if(inst)d.classList.add('inst');setTimeout(function(){B.scrollTop=B.scrollHeight},60);return d}
+ function show(n){i=n;hold=false;var s=steps[i];document.getElementById('lsp').style.width=((i+1)/steps.length*100)+'%';draw(s);var t=s[s.length-1];Cp.textContent=t.replace(/[«»]/g,'');say(t)}
+ function next(auto){if(i+1>=steps.length){return end()}show(i+1)}
+ function prev(){var j=Math.max(0,i-1);B.innerHTML='';var start=0;for(var q=j;q>=0;q--){if(steps[q][0]==='clr'){start=q;break}}for(var q2=start;q2<j;q2++){draw(steps[q2],true)}show(j)}
+ function end(){gen++;clearTimeout(timer);cancel();playing=false;hold=false;
+  root.innerHTML='<div class="lt"><button id="lsx">✕</button><b>'+esc(aula.title)+'</b></div><div class="tr"><h2>Aula concluída 🎓</h2><p>Quer reler? Está tudo aqui embaixo.</p><div class="ct" style="padding:0;margin:10px 0"><button class="pl" id="lsd">Concluir aula</button><button id="lsa2">↺ Rever</button></div><h3>Texto da aula</h3>'+steps.filter(function(s){return s[0]!=='clr'}).map(function(s){return '<p>'+esc(String(s[s.length-1]).replace(/[«»]/g,''))+'</p>'}).join('')+'</div>';
+  document.getElementById('lsx').onclick=close;document.getElementById('lsd').onclick=function(){close();if(o.onDone)o.onDone()};document.getElementById('lsa2').onclick=function(){play(aula,o)}}
+ function close(){stop();root.classList.remove('on');root.innerHTML='';if(o.onClose)o.onClose()}
+ cur={stop:function(){gen++;playing=false;clearTimeout(timer);cancel()}};
+ document.getElementById('lsx').onclick=close;
+ document.getElementById('lsq').onclick=function(){if(playing){playing=false;gen++;clearTimeout(timer);cancel();this.textContent='▶ Continuar'}else{playing=true;this.textContent='⏸ Pausar';if(!hold)say(steps[i][steps[i].length-1])}};
+ document.getElementById('lsn').onclick=function(){gen++;clearTimeout(timer);cancel();next()};
+ document.getElementById('lsv').onclick=function(){gen++;clearTimeout(timer);cancel();prev()};
+ document.getElementById('lst').onclick=function(){var m='';try{var v=speechSynthesis.getVoices()||[];var pt=v.filter(function(x){return /^pt/i.test(x.lang)});m='Vozes no aparelho: '+v.length+' (português: '+(pt.length?pt.map(function(x){return x.name}).join(', '):'nenhuma')+').';var q=new SpeechSynthesisUtterance('Olá! Se você está ouvindo isso, a voz funciona.');q.lang='pt-BR';if(voice)q.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(q)}catch(e){m='Este navegador não tem voz (speechSynthesis).'}Cp.textContent=m+' Se não ouviu nada, aumente o volume.'};
+ document.getElementById('lsm').onclick=function(){pref.mute=!pref.mute;sp();this.textContent=pref.mute?'🔇':'🔊';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
+ document.getElementById('lsr').onclick=function(){pref.rate=pref.rate>=1.5?1:pref.rate+0.25;sp();this.textContent=pref.rate+'x';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
+ next()}
+function stop(){if(cur){cur.stop();cur=null}}
+window.Lousa={play:play,stop:stop};
+})();
+/* Scribe: lousa branca com lápis que desenha de acordo com a fala. aula.scribe=true */
+(function(){
+var base=window.Lousa;
+var CSS='#sb{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#e9edf3;color:#1b2333;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}#sb.on{display:flex}#sb *{box-sizing:border-box}'
++'#sb .lt{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #d5dbe6}#sb .lt b{flex:1;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'#sb button{font:inherit;color:#1b2333;background:#eef1f7;border:1px solid #cdd5e3;border-radius:12px;padding:8px 12px;cursor:pointer}#sb button:active{transform:scale(.96)}'
++'#sb .lp{height:4px;background:#d5dbe6}#sb .lp i{display:block;height:100%;width:0;background:var(--la);transition:width .5s}'
++'#sb .bd{flex:1;min-height:0;margin:10px;border-radius:14px;background:#fff;box-shadow:0 6px 24px #1b233322,inset 0 0 0 1px #cfd6e4;position:relative;overflow:hidden}'
++'#sb svg.bs{width:100%;height:100%;display:block}'
++'#sb .ov{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;padding:12px;background:#fffffff2;border-top:2px solid var(--la)}'
++'#sb .cap{margin:0 10px;padding:10px 14px;border-radius:12px;background:#1b2333;color:#fff;font-size:1rem;line-height:1.35;min-height:3.3em;text-align:center}'
++'#sb .ct{display:flex;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}#sb .ct .pl{flex:1;max-width:200px;background:var(--la);color:#fff;font-weight:800;border:0}'
++'#sb .qz .q{font-weight:800;font-size:1.1rem;margin-bottom:8px}#sb .qz .o{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px}#sb .qz .o.ok{background:#bbf7d0;border-color:#16a34a}#sb .qz .o.no{background:#fecaca;border-color:#dc2626}#sb .qz .w{margin-top:6px;line-height:1.4}'
++'#sb .bits{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#sb .bit{width:40px;padding:8px 0;font:700 1.2rem ui-monospace,monospace}#sb .bit.on{background:var(--la);color:#fff}#sb .bw{text-align:center;font-size:.72rem;opacity:.7}#sb .bv{text-align:center;font-size:2rem;font-weight:800;margin:6px 0}'
++'#sb .tr{flex:1;overflow-y:auto;padding:16px;background:#fff}#sb .tr p{line-height:1.5}';
+var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+var root=document.createElement('div');root.id='sb';document.body.appendChild(root);
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+var NS='http://www.w3.org/2000/svg';var TT=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('tts').then(function(t){TT=t||null}).catch(function(){})}catch(e){}
+function SV(t,a){var e=document.createElementNS(NS,t);for(var k in (a||{}))e.setAttribute(k,a[k]);return e}
+var voice=null,venv=null;function pick(){try{var v=speechSynthesis.getVoices()||[];voice=v.filter(function(x){return /^pt[-_]BR/i.test(x.lang)})[0]||v.filter(function(x){return /^pt/i.test(x.lang)})[0]||null;venv=v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}catch(e){}}
+try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
+var pref={rate:1,mute:false};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem('lousa-pref')||'{}'))}catch(e){}
+function sp(){try{localStorage.setItem('lousa-pref',JSON.stringify(pref))}catch(e){}}
+/* ---------- biblioteca de ícones (caixa 0..100) ---------- */
+var IC={
+monitor:[['r',8,14,84,56],['r',15,21,70,42],['l',50,70,50,86],['l',28,88,72,88]],
+pc:[['r',24,6,52,88],['o',50,26,8],['l',34,52,66,52],['l',34,62,66,62],['o',62,80,3.5]],
+laptop:[['r',16,20,68,44],['p','M6 72 L94 72 L86 64 L14 64 Z']],
+keyboard:[['r',4,32,92,38],['l',12,44,26,44],['l',34,44,48,44],['l',56,44,70,44],['l',76,44,88,44],['l',12,56,88,56]],
+mouse:[['r',30,14,40,70],['l',50,14,50,42],['l',30,42,70,42]],
+cpu:[['r',26,26,48,48],['r',39,39,22,22],['l',36,12,36,26],['l',50,12,50,26],['l',64,12,64,26],['l',36,74,36,88],['l',50,74,50,88],['l',64,74,64,88],['l',12,36,26,36],['l',12,50,26,50],['l',12,64,26,64],['l',74,36,88,36],['l',74,50,88,50],['l',74,64,88,64]],
+ram:[['r',4,28,92,38],['r',11,35,16,24],['r',33,35,16,24],['r',55,35,16,24],['r',77,35,12,24],['l',10,66,10,76],['l',20,66,20,76],['l',30,66,30,76],['l',40,66,40,76],['l',60,66,60,76],['l',70,66,70,76],['l',80,66,80,76],['l',90,66,90,76]],
+ssd:[['r',8,24,84,52],['o',20,36,3],['l',34,44,82,44],['l',34,54,70,54],['l',34,64,60,64]],
+hdd:[['o',50,50,40],['o',50,50,11],['l',50,50,80,28],['o',80,28,2]],
+psu:[['r',10,24,72,52],['o',40,50,18],['l',22,50,58,50],['l',40,32,40,68],['l',82,50,96,50],['l',90,44,90,56]],
+fan:[['o',50,50,40],['o',50,50,6],['p','M50 44 Q40 14 56 12 Q66 14 54 44'],['p','M56 50 Q86 40 88 56 Q86 66 56 54'],['p','M50 56 Q60 86 44 88 Q34 86 46 56'],['p','M44 50 Q14 60 12 44 Q14 34 44 46']],
+board:[['r',4,4,92,92],['r',16,14,26,26],['l',58,14,58,52],['l',66,14,66,52],['l',74,14,74,52],['l',82,14,82,52],['l',14,64,72,64],['l',14,76,72,76],['l',14,88,72,88],['o',84,76,5]],
+battery:[['r',6,30,80,40],['l',86,42,94,42],['l',94,42,94,58],['l',94,58,86,58],['l',16,40,16,60],['l',28,40,28,60],['l',40,40,40,60]],
+wifi:[['p','M12 42 Q50 6 88 42'],['p','M26 58 Q50 34 74 58'],['p','M39 72 Q50 62 61 72'],['o',50,84,3]],
+router:[['r',8,56,84,26],['l',24,56,16,22],['l',76,56,84,22],['o',24,69,2.5],['o',36,69,2.5],['l',50,69,80,69]],
+cloud:[['p','M24 72 Q4 72 10 54 Q14 38 34 42 Q42 18 66 28 Q82 30 80 48 Q98 50 92 66 Q90 74 76 72 Z']],
+globe:[['o',50,50,40],['l',10,50,90,50],['p','M50 10 Q24 50 50 90'],['p','M50 10 Q76 50 50 90']],
+lock:[['r',24,46,52,40],['p','M32 46 L32 32 Q50 6 68 32 L68 46'],['o',50,64,5]],
+person:[['o',50,22,12],['l',50,34,50,66],['l',50,44,28,58],['l',50,44,72,58],['l',50,66,34,92],['l',50,66,66,92]],
+bug:[['o',50,58,22],['o',50,30,10],['l',28,52,8,44],['l',28,64,8,72],['l',72,52,92,44],['l',72,64,92,72],['l',44,22,36,8],['l',56,22,64,8],['l',50,36,50,80]],
+folder:[['p','M6 24 L38 24 L46 34 L94 34 L94 82 L6 82 Z']],
+file:[['p','M24 6 L62 6 L78 22 L78 94 L24 94 Z'],['l',62,6,62,22],['l',62,22,78,22],['l',34,44,68,44],['l',34,56,68,56],['l',34,68,58,68]],
+gear:[['o',50,50,24],['o',50,50,9],['l',50,10,50,24],['l',50,76,50,90],['l',10,50,24,50],['l',76,50,90,50],['l',22,22,32,32],['l',68,68,78,78],['l',78,22,68,32],['l',32,68,22,78]],
+bulb:[['o',50,38,24],['l',42,62,42,78],['l',58,62,58,78],['l',38,78,62,78],['l',43,87,57,87]],
+phone:[['r',30,6,40,88],['o',50,84,3],['l',42,14,58,14]],
+server:[['r',12,12,76,22],['r',12,40,76,22],['r',12,68,76,22],['o',24,23,3],['o',24,51,3],['o',24,79,3],['l',40,23,76,23],['l',40,51,76,51],['l',40,79,76,79]],
+mag:[['o',42,42,28],['l',62,62,90,90]],
+check:[['p','M14 54 L40 80 L88 20']],
+cross:[['l',16,16,84,84],['l',84,16,16,84]],
+star:[['p','M50 8 L61 38 L93 40 L68 60 L77 92 L50 74 L23 92 L32 60 L7 40 L39 38 Z']],
+usb:[['l',50,12,50,80],['o',50,86,6],['l',50,40,28,56],['o',26,58,4],['l',50,28,72,44],['r',68,40,8,8]],
+chip:[['r',20,20,60,60],['l',34,10,34,20],['l',50,10,50,20],['l',66,10,66,20],['l',34,80,34,90],['l',50,80,50,90],['l',66,80,66,90],['l',10,34,20,34],['l',10,50,20,50],['l',10,66,20,66],['l',80,34,90,34],['l',80,50,90,50],['l',80,66,90,66]],
+slot:[['r',4,40,92,20],['l',10,40,10,60],['l',90,40,90,60]],
+cable:[['p','M6 70 Q30 20 50 60 Q70 100 94 30']],
+shield:[['p','M50 6 L88 20 L88 52 Q88 78 50 94 Q12 78 12 52 L12 20 Z'],['p','M32 50 L46 64 L70 36']],
+envelope:[['r',8,24,84,52],['p','M8 24 L50 56 L92 24']],
+heart:[['p','M50 84 C10 56 12 24 32 22 C42 21 48 27 50 33 C52 27 58 21 68 22 C88 24 90 56 50 84 Z']],
+chat:[['p','M12 20 L88 20 L88 64 L44 64 L26 82 L28 64 L12 64 Z'],['dl',26,36,74,36],['dl',26,48,60,48]],
+smile:[['o',50,50,40],['do',36,42,3],['do',64,42,3],['dp','M32 60 Q50 78 68 60']],
+calendar:[['r',14,22,72,64],['l',14,40,86,40],['dl',32,14,32,28],['dl',68,14,68,28],['dl',28,54,40,54],['dl',46,54,58,54],['dl',64,54,76,54],['dl',28,68,40,68]],
+eye:[['p','M8 50 Q50 12 92 50 Q50 88 8 50 Z'],['o',50,50,13]],
+home:[['p','M10 50 L50 16 L90 50'],['r',22,50,56,38],['dr',42,64,16,24]],
+clock:[['o',50,50,40],['l',50,50,50,24],['l',50,50,70,58]],
+camera:[['r',8,28,84,56],['o',50,56,18],['l',30,28,36,18],['l',36,18,64,18],['l',64,18,70,28]]
+};
+
+(function(){
+function dk(a){return a}
+var K=[];for(var r=0;r<3;r++){var n=r===2?0:9;for(var q=0;q<n;q++)K.push(['dr',8+q*9.8,34+r*11,8,8])}
+K.push(['dr',24,56,52,8]);
+IC.keyboard=[['r',3,28,94,44]].concat(K);
+var pins=[];[30,40,50,60,70].forEach(function(x){pins.push(['dl',x,10,x,24],['dl',x,76,x,90]);pins.push(['dl',10,x,24,x],['dl',76,x,90,x])});
+IC.cpu=[['r',24,24,52,52],['dr',33,33,34,34],['dr',42,42,16,16],['dl',27,27,27,35],['dl',27,27,35,27]].concat(pins);
+var chips=[];[10,31,52,73].forEach(function(x){chips.push(['dr',x,31,17,22]);chips.push(['dl',x+4,38,x+13,38],['dl',x+4,44,x+13,44])});
+var gold=[];for(var x=7;x<=93;x+=5.4)gold.push(['dl',x,68,x,78]);
+IC.ram=[['r',3,26,94,42]].concat(chips,[['dr',10,58,80,6]],gold,[['dl',52,68,52,74]]);
+IC.ssd=[['r',6,22,88,56],['dr',13,29,74,42],['dl',21,40,62,40],['dl',21,50,48,50],['dl',21,60,56,60],['o',14,30,2.3],['o',86,30,2.3],['dr',76,78,16,6]];
+IC.hdd=[['r',6,12,88,76],['do',48,50,30],['do',48,50,9],['dl',84,22,58,46],['do',84,22,3],['o',12,18,2.3],['o',88,18,2.3],['o',12,82,2.3],['o',88,82,2.3]];
+IC.board=[['r',3,3,94,94],['r',12,12,30,30],['dr',18,18,18,18],['r',54,10,5,42],['r',63,10,5,42],['r',72,10,5,42],['r',81,10,5,42],['r',10,58,56,5],['r',10,70,56,5],['r',10,82,38,5],['dr',68,64,20,20],['o',92,62,0.1],['o',80,92,3],['o',90,92,3],['dl',46,20,50,20],['dl',46,28,50,28],['dl',46,36,50,36]];
+IC.pc=[['r',22,4,56,92],['dr',29,11,42,14],['dl',31,18,69,18],['dl',31,34,69,34],['o',50,52,8],['do',50,52,3],['dl',32,70,68,70],['dl',32,76,68,76],['dl',32,82,68,82],['o',62,29,1.8]];
+IC.monitor=[['r',5,9,90,62],['dr',11,15,78,50],['dl',19,25,52,25],['dl',19,34,70,34],['dl',19,43,44,43],['p','M42 71 L37 88 L63 88 L58 71'],['l',26,91,74,91]];
+IC.laptop=[['r',14,16,72,48],['dr',20,22,60,36],['dl',28,32,52,32],['dl',28,42,62,42],['p','M3 72 L97 72 L89 64 L11 64 Z'],['dl',42,68,58,68]];
+IC.mouse=[['r',27,6,46,88],['dl',50,6,50,40],['dl',27,40,73,40],['dr',46,16,8,14]];
+IC.psu=[['r',5,18,90,62],['o',33,49,23],['do',33,49,6],['dl',33,26,33,72],['dl',10,49,56,49],['dl',17,33,49,65],['dl',49,33,17,65],['dr',66,28,24,16],['dr',70,56,16,10],['dl',68,34,86,34]];
+IC.router=[['r',5,52,90,30],['do',20,67,3],['do',32,67,3],['do',44,67,3],['dl',60,67,86,67],['l',20,52,12,18],['l',80,52,88,18],['o',12,16,3.2],['o',88,16,3.2]];
+IC.person=[['o',50,20,14],['dp','M43 22 Q50 29 57 22'],['do',44,17,0.1],['do',56,17,0.1],['p','M24 96 Q24 54 50 50 Q76 54 76 96 Z']];
+IC.server=[['r',10,10,80,24],['r',10,38,80,24],['r',10,66,80,24],['o',22,22,3.5],['o',22,50,3.5],['o',22,78,3.5],['dl',36,22,78,22],['dl',36,50,78,50],['dl',36,78,78,78]];
+IC.folder=[['p','M5 22 L36 22 L44 32 L95 32 L95 84 L5 84 Z'],['dl',5,44,95,44]];
+IC.file=[['p','M22 5 L62 5 L80 23 L80 95 L22 95 Z'],['dl',62,5,62,23],['dl',62,23,80,23],['dl',32,42,70,42],['dl',32,54,70,54],['dl',32,66,70,66],['dl',32,78,56,78]];
+IC.camera=[['r',6,28,88,58],['o',50,57,19],['do',50,57,9],['dl',28,28,34,17],['dl',34,17,66,17],['dl',66,17,72,28],['o',82,38,2.5]];
+IC.phone=[['r',28,4,44,92],['dr',33,14,34,64],['do',50,87,3],['dl',44,9,56,9]];
+IC.bulb=[['o',50,38,25],['dp','M42 40 Q50 56 58 40'],['l',41,63,41,79],['l',59,63,59,79],['l',37,79,63,79],['l',43,88,57,88]];
+})();
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function jl(pts,R,amp){var out=[];for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy)||1,n=Math.max(2,Math.ceil(L/7));for(var k=0;k<n;k++){var t=k/n,nx=-dy/L,ny=dx/L,j=(R()-.5)*amp;out.push([a[0]+dx*t+nx*j,a[1]+dy*t+ny*j])}}var l=pts[pts.length-1];out.push([l[0],l[1]]);return out}
+function toD(pts){return 'M'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L')}
+/* ícone -> lista de {d, closed} em coordenadas da cena */
+function prims(it,seed){var R=rng(seed),out=[],s=(it.s||60)/100,ox=it.x,oy=it.y;
+ function T(x,y){return [ox+x*s,oy+y*s]}
+ var def=IC[it.i];if(!def)return out;
+ def.forEach(function(p){var k=p[0],det=false;if(k.length===2&&k[0]==='d'){det=true;k=k[1]}var n0=out.length;
+  if(k==='l'){out.push({d:toD(jl([T(p[1],p[2]),T(p[3],p[4])],R,1.0)),closed:false})}
+  else if(k==='r'){var a=T(p[1],p[2]),b=T(p[1]+p[3],p[2]),c=T(p[1]+p[3],p[2]+p[4]),d=T(p[1],p[2]+p[4]);out.push({d:toD(jl([a,b,c,d,a],R,1.0)),closed:true})}
+  else if(k==='o'){var pts=[],cx=p[1],cy=p[2],r=p[3],a0=R()*6.28;for(var q=0;q<=30;q++){var an=a0+q/28*6.283,rr=r+(R()-.5)*1.2;pts.push(T(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr))}out.push({d:toD(pts),closed:true})}
+  else if(k==='p'){var tmp=SV('path',{d:p[1]});var L=tmp.getTotalLength?0:0;var tp=SV('svg');tp.style.cssText='position:absolute;width:0;height:0;visibility:hidden';tp.appendChild(tmp);document.body.appendChild(tp);var len=tmp.getTotalLength(),n=Math.max(8,Math.ceil(len/6)),pts2=[];for(var q2=0;q2<=n;q2++){var pt=tmp.getPointAtLength(len*q2/n);pts2.push(T(pt.x+(R()-.5)*1.2,pt.y+(R()-.5)*1.2))}document.body.removeChild(tp);out.push({d:toD(pts2),closed:/Z\s*$/i.test(p[1])})}
+   if(det)for(var z=n0;z<out.length;z++)out[z].det=true;
+ });return out}
+function shapePrims(it,seed){var R=rng(seed),o=[];
+ if(it.l){var pts=[];for(var i=0;i<it.l.length;i+=2)pts.push([it.l[i],it.l[i+1]]);o.push({d:toD(jl(pts,R,1.6)),closed:false})}
+ if(it.ar){var a=it.ar,dx=a[2]-a[0],dy=a[3]-a[1],L=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/L,uy=dy/L;o.push({d:toD(jl([[a[0],a[1]],[a[2],a[3]]],R,1.8)),closed:false});o.push({d:toD([[a[2]-ux*12-uy*7,a[3]-uy*12+ux*7],[a[2],a[3]],[a[2]-ux*12+uy*7,a[3]-uy*12-ux*7]]),closed:false})}
+ if(it.r){var r=it.r,A=[r[0],r[1]],B=[r[0]+r[2],r[1]],C=[r[0]+r[2],r[1]+r[3]],D=[r[0],r[1]+r[3]];o.push({d:toD(jl([A,B,C,D,A],R,1.8)),closed:true})}
+ if(it.o){var c=it.o,pts3=[],a0=R()*6.28;for(var q=0;q<=34;q++){var an=a0+q/32*6.283,rr=c[2]+(R()-.5)*1.4;pts3.push([c[0]+Math.cos(an)*rr,c[1]+Math.sin(an)*rr])}o.push({d:toD(pts3),closed:true})}
+ if(it.u){var u=it.u,pts4=[],n=Math.ceil((u[1]-u[0])/8);for(var k=0;k<=n;k++)pts4.push([u[0]+(u[1]-u[0])*k/n,u[2]+Math.sin(k*1.3)*1.6+(R()-.5)]);o.push({d:toD(pts4),closed:false})}
+ return o}
+
+var KW2=[[/amor|namor|carinho|rela[çc][ãa]o|ci[úu]me|afeto|cora[çc]|confian|desculp/i,'heart'],[/conversa|mensagem|texto|whatsapp|papo|responder|assunto|pergunta|[áa]udio|combin/i,'chat'],[/encontro|convite|convidar|agenda|hor[áa]rio|segundo dia|dia seguinte/i,'calendar'],[/sinal|olhar|olhos|clima|observ|postura/i,'eye'],[/humor|piada|sorri|leve|curiosidade|energia|bem-estar/i,'smile'],[/fam[íi]lia|rotina|casa |lar\b|amigos/i,'home'],[/cache|n[úu]cleo|thread|bit|bin[áa]rio/i,'chip'],[/clock|ghz|frequ/i,'clock'],[/temperatura|cooler|ventila|calor|refrig/i,'fan'],[/soquete|slot|encaixe|conector/i,'slot'],[/bios|uefi|chipset/i,'board'],[/pilha|bateria|energia|watt/i,'battery'],[/parti[çc]|armazen|gpt|mbr|disco|dados/i,'hdd'],[/rede|\bip\b|dns|dhcp|protocolo|pacote|porta/i,'globe'],[/switch|\bhub\b|gateway/i,'router'],[/cabo|fibra|cabeamento/i,'cable'],[/sql|banco|tabela|consulta/i,'server'],[/html|css|javascript|site|navegador|url|http/i,'globe'],[/git|vers[ãa]o|commit/i,'folder'],[/teste|qualidade|correto/i,'check'],[/chamado|suporte|atendimento|cliente|equipe|[áa]gil|scrum/i,'person'],[/backup|lgpd|privacidade/i,'shield'],[/linux|windows|sistema operacional|terminal|comando/i,'laptop'],[/fun[çc][ãa]o|vari[áa]vel|algoritmo|c[óo]digo|programa|loop|la[çc]o|objeto|classe/i,'gear'],[/placa de v[íi]deo|gpu|v[íi]deo|imagem/i,'monitor']];
+var KW=[[/\bram\b|mem[óo]ria/i,'ram'],[/cpu|processador/i,'cpu'],[/\bssd\b/i,'ssd'],[/\bhd\b|disco r[íi]gido/i,'hdd'],[/placa-m[ãa]e/i,'board'],[/fonte/i,'psu'],[/monitor|\btela\b/i,'monitor'],[/teclado/i,'keyboard'],[/\bmouse\b/i,'mouse'],[/wi-?fi|sem fio/i,'wifi'],[/roteador|router/i,'router'],[/servidor|server/i,'server'],[/nuvem|cloud/i,'cloud'],[/senha|cadeado|criptograf|autentica/i,'lock'],[/v[íi]rus|malware|\bbug\b|erro/i,'bug'],[/pasta|diret[óo]rio/i,'folder'],[/arquivo/i,'file'],[/celular|smartphone/i,'phone'],[/notebook|laptop/i,'laptop'],[/internet|\bweb\b|rede mundial/i,'globe'],[/seguran[çc]a|prote[çc]/i,'shield'],[/e-?mail/i,'envelope'],[/cooler|ventoinha|\bfan\b/i,'fan'],[/ideia|dica|lembre/i,'bulb'],[/usu[áa]rio|pessoa|cliente/i,'person'],[/engrenagem|configura/i,'gear'],[/c[âa]mera/i,'camera'],[/bateria/i,'battery'],[/hora|tempo|rel[óo]gio/i,'clock'],[/pc\b|computador|gabinete/i,'pc']];
+function kwIcon(t){for(var i=0;i<KW.length;i++)if(KW[i][0].test(t))return KW[i][1];return null}
+function kwIcon2(t){return kwIcon(t)||(function(){for(var i=0;i<KW2.length;i++)if(KW2[i][0].test(t))return KW2[i][1];return null})()}
+function wrap(t,n){var w=String(t).split(/\s+/),L=[],c='';w.forEach(function(x){if((c+' '+x).trim().length>n&&c){L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L}
+var PAL=['#2563eb','#7c3aed','#db2777','#ea580c','#0f766e','#b91c1c'];
+/* converte passos antigos (h,b,note,code,row,flow,tbl,icons) em desenho na lousa */
+function keySents(n){n=String(n||'').replace(/[«»]/g,'');var ss=n.match(/[^.!?]+[.!?]+/g)||[n],out='';for(var i=0;i<ss.length&&i<3;i++){var t=ss[i].trim();if((out+' '+t).length>230)break;out+=(out?' ':'')+t}return out||null}
+function keySent(n){n=String(n||'').replace(/[«»]/g,'');var m=n.match(/^(.{25,150}?[.!?:])(\s|$)/);if(!m)return null;var t=m[1];return t.length>150?null:t}
+function convert(k,s,bst){var it=[],y=bst.y||0,col=PAL[(bst.n||0)%PAL.length],nw=false;
+ if(k==='h'){nw=true;bst.n=(bst.n||0)+1;col=PAL[bst.n%PAL.length];var L=wrap(s[1],20),sz=L.length>2?20:24;y=36;L.forEach(function(l,j){it.push({t:l,x:180,y:y,a:'m',sz:sz,c:col});y+=sz*1.35});it.push({u:[30,330,y-6],c:col});y+=22;var ic=kwIcon2(s[1])||kwIcon2(s[s.length-1])||'bulb';it.push({i:ic,x:140,y:y,s:80,c:col,bg:col});y+=100;var ks=keySent(s[s.length-1]);if(ks&&s.length>2){wrap(ks,27).slice(0,5).forEach(function(l){it.push({t:l,x:180,y:y+14,a:'m',sz:17,c:'#334155'});y+=24});y+=8}bst.y=y;bst.col=col;return {items:it,nw:true}}
+ if(k==='note'&&s.length>2){var kb=keySents(s[s.length-1]);if(kb&&kb.length>String(s[1]).length+20){bst.n=(bst.n||0)+1;var cc=PAL[bst.n%PAL.length],yy=40,TL=wrap(s[1],22);TL.forEach(function(l){it.push({t:l,x:180,y:yy,a:'m',sz:24,c:'#ea580c'});yy+=32});it.push({u:[40,320,yy-8],c:'#ea580c'});yy+=18;var ik=kwIcon2(s[1])||kwIcon2(s[s.length-1])||['bulb','star','eye','heart','smile','chat','shield','check'][bst.n%8];it.push({i:ik,x:130,y:yy,s:100,c:cc,bg:cc});yy+=120;wrap(kb,30).slice(0,9).forEach(function(l){it.push({t:l,x:24,y:yy+14,sz:18,c:'#1e293b'});yy+=27});bst.y=yy+10;bst.col=cc;return {items:it,nw:true}}}
+ if(k==='b'||k==='note'){if(!y)y=40;var txt=(k==='note'?'💡 ':'• ')+s[1],ic2=kwIcon(s[1]),L2=wrap(txt,ic2?22:30),sz2=19;if(y+L2.length*26>490){nw=true;y=40}
+  if(!y)y=40;var c2=k==='note'?'#ea580c':(bst.col||col);L2.forEach(function(l,j){it.push({t:l,x:ic2?16:20,y:y+14,sz:sz2,c:j===0?c2:'#1e293b'});y+=26});if(ic2)it.push({i:ic2,x:272,y:y-L2.length*26+2,s:62,c:c2});y+=12;if(k==='note'&&s.length>2){var ks2=keySents(s[s.length-1]);if(ks2&&ks2.length>s[1].length+10){wrap(ks2,34).slice(0,8).forEach(function(l){it.push({t:l,x:20,y:y+12,sz:16,c:'#475569'});y+=23});y+=10}}bst.y=Math.max(y,0);return {items:it,nw:nw}}
+
+ if(k==='fig'||k==='figa'){var A=s[1],n5=A.length,per=n5<=3?n5:3,isz=per===1?110:(per===2?100:80),gap=(340-per*isz)/(per+1),rows=Math.ceil(n5/per),rh=isz+(per===1?60:52);if(y+rh>490){nw=true;y=40}if(!y)y=40;
+  A.forEach(function(f,j){var r=Math.floor(j/per),cI=j%per,x=gap*(cI+1)+isz*cI+10,yy=y+r*(rh+8),c6=f[3]||PAL[(j+(bst.n||0))%PAL.length];
+   if(IC[f[0]])it.push({i:f[0],x:x,y:yy,s:isz,c:c6,bg:c6});else it.push({t:f[0],x:x+isz/2,y:yy+isz/2,a:'m',sz:isz*0.6,c:c6});
+   it.push({t:f[1],x:x+isz/2,y:yy+isz+16,a:'m',sz:per>2?15:17,c:c6});
+   if(f[2])wrap(f[2],Math.floor(isz/6.2)).slice(0,2).forEach(function(l,q){it.push({t:l,x:x+isz/2,y:yy+isz+34+q*15,a:'m',sz:12,c:'#475569'})});
+   if(k==='figa'&&cI<per-1&&j<n5-1)it.push({ar:[x+isz+2,yy+isz/2,x+isz+gap-4,yy+isz/2],c:'#475569'})});
+  y+=rows*(rh+8)+8;bst.y=y;return {items:it,nw:nw}}
+ if(k==='ex'){var L7=wrap(s[1],34),h7=L7.length*24+40;if(y+h7>490){nw=true;y=40}if(!y)y=40;it.push({r:[12,y,336,h7],c:'#ca8a04'});it.push({t:'Exemplo',x:22,y:y+16,sz:15,c:'#a16207'});L7.forEach(function(l,q){it.push({t:l,x:22,y:y+40+q*24,sz:17,c:'#1e293b'})});y+=h7+18;bst.y=y;return {items:it,nw:nw}}
+ if(k==='cmp'){var P=s[1],lines0=0;P.forEach(function(c){var ls=0;c[1].forEach(function(l){ls+=wrap(l,17).length});lines0=Math.max(lines0,ls)});var hc=lines0*21+54;if(y+hc>490){nw=true;y=40}if(!y)y=40;
+  P.forEach(function(c,j){var x=14+j*174,c8=PAL[(j*2+(bst.n||0))%PAL.length];it.push({r:[x,y,160,hc],c:c8});wrap(c[0],14).slice(0,2).forEach(function(l,q){it.push({t:l,x:x+80,y:y+20+q*18,a:'m',sz:17,c:c8})});var yy=y+46;c[1].forEach(function(l){wrap(l,17).forEach(function(q2,qi){it.push({t:(qi?'  ':'• ')+q2,x:x+10,y:yy,sz:14,c:'#1e293b'});yy+=21})})});y+=hc+20;bst.y=y;return {items:it,nw:nw}}
+ if(k==='code'){var L3=String(s[1]).split('\n'),h=L3.length*22+16;if(y+h>490){nw=true;y=40}it.push({r:[14,y,332,h],c:'#16a34a'});L3.forEach(function(l,j){it.push({t:l.slice(0,34),x:24,y:y+20+j*22,sz:16,c:'#166534'})});y+=h+16;bst.y=y;return {items:it,nw:nw}}
+ if(k==='row'||k==='flow'||k==='icons'){var arr=s[1].map(function(x){return typeof x==='string'?x.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''):x[1]}),n=arr.length,w=Math.min(104,(332-(n-1)*(k==='flow'?18:8))/n),x0=(360-(n*w+(n-1)*(k==='flow'?18:8)))/2,hh=60;if(y+hh>490){nw=true;y=40}
+  arr.forEach(function(t,j){var xx=x0+j*(w+(k==='flow'?18:8)),c4=PAL[(j+(bst.n||0))%PAL.length],ic4=kwIcon(t);it.push({r:[xx,y,w,hh],c:c4});var lines=wrap(t,Math.max(5,Math.floor(w/9)));lines.slice(0,3).forEach(function(l,q){it.push({t:l,x:xx+w/2,y:y+hh/2+(q-(Math.min(3,lines.length)-1)/2)*17,a:'m',sz:14,c:'#1e293b'})});if(k==='flow'&&j<n-1)it.push({ar:[xx+w+2,y+hh/2,xx+w+16,y+hh/2],c:'#475569'})});y+=hh+22;bst.y=y;return {items:it,nw:nw}}
+ if(k==='tbl'){var rows=s[1],cw=332/rows[0].length;if(y+rows.length*30>490){nw=true;y=40}
+  rows.forEach(function(r,ri){r.forEach(function(c,ci){var lines=wrap(c,Math.max(6,Math.floor(cw/8.5)));it.push({t:lines[0],x:14+ci*cw+cw/2,y:y+15,a:'m',sz:ri?15:16,c:ri?'#1e293b':col})});if(ri===0)it.push({u:[14,346,y+27],c:col});y+=30});bst.y=y+14;return {items:it,nw:nw}}
+ return null}
+var FONT='"Segoe Print","Bradley Hand","Chalkboard SE","Marker Felt","Comic Sans MS","Comic Neue",cursive,system-ui';
+var PENCIL='M0,0 L5,-3 L22,-20 L27,-15 L10,2 L3,5 Z M22,-20 L27,-26 L33,-20 L27,-15 Z';
+function play(aula,o){
+ if(aula.scribe===false)return base.play(aula,o);
+ o=o||{};base.stop();var steps=aula.steps,i=-1,playing=true,timer=null,gen=0,hold=false,acc=o.accent||'#2563eb',raf=0;
+ root.style.setProperty('--la',acc);root.classList.add('on');
+ root.innerHTML='<div class="lt"><button id="sx">✕</button><b>'+esc(aula.title)+'</b><button id="st">🔈</button><button id="sm">'+(pref.mute?'🔇':'🔊')+'</button><button id="sr">'+pref.rate+'x</button></div><div class="lp"><i id="sp"></i></div><div class="bd" id="bd"></div><div class="cap" id="sc"></div><div class="ct"><button id="sv">⏮</button><button class="pl" id="sq">⏸ Pausar</button><button id="sn">⏭</button></div>';
+ var BD=document.getElementById('bd'),Cp=document.getElementById('sc'),svg,pen,pf;
+ function cancel(){try{speechSynthesis.cancel()}catch(e){}try{if(TT)TT.stop()}catch(e){}}
+ var bst={y:0,n:0};function newBoard(){cancelAnim();BD.innerHTML='';svg=SV('svg',{viewBox:'0 0 360 520',class:'bs',preserveAspectRatio:'xMidYMid meet'});BD.appendChild(svg);pen=SV('g',{opacity:0});pen.appendChild(SV('path',{d:PENCIL,fill:'#fbbf24',stroke:'#92400e','stroke-width':1.5,'stroke-linejoin':'round'}));pen.appendChild(SV('path',{d:'M22,-20 L27,-15',stroke:'#92400e','stroke-width':3}));svg.appendChild(pen)}
+ function cancelAnim(){if(raf)cancelAnimationFrame(raf);raf=0}
+ function say(t){gen++;var g=gen;clearTimeout(timer);cancel();
+  var wait=Math.max(2200,t.replace(/[«»]/g,'').length*66/pref.rate)+400;
+  function adv(){if(g===gen&&playing&&!hold)next(true)}
+  if(window.__LFAST){timer=setTimeout(adv,0);return wait}
+  function hard(ms){clearTimeout(timer);timer=setTimeout(function(){cancel();adv()},ms)}
+  if(!pref.mute&&TT){try{var lines=[];t.split(/«([^»]*)»/).forEach(function(x,ix){if(x.trim())lines.push({text:x,language:ix%2===1?'en':'pt-BR'})});if(!lines.length)lines.push({text:' ',language:'pt-BR'});var okd=false;TT.speak(lines,{rate:Math.min(1.5,Math.max(0.7,pref.rate))}).then(function(){okd=true;if(g===gen){clearTimeout(timer);timer=setTimeout(adv,600)}}).catch(function(e){if(g!==gen)return;if(e&&e.code==='not_granted')TT=null;hard(Math.max(900,wait*0.6))});hard(wait*2+9000);return wait}catch(e){}}
+  if(pref.mute||!window.speechSynthesis||!window.SpeechSynthesisUtterance){hard(wait+500);return wait}
+  try{var segs=t.split(/«([^»]*)»/),us=[];segs.forEach(function(x,ix){if(!x.trim())return;var q=new SpeechSynthesisUtterance(x);var en=ix%2===1;q.lang=en?'en-US':'pt-BR';if(en){if(venv)q.voice=venv}else if(voice)q.voice=voice;q.rate=pref.rate*(en?0.9:1);us.push(q)});if(!us.length)us.push(new SpeechSynthesisUtterance(' '));
+   var u=us[us.length-1],started=false,t0=Date.now(),finished=false;us[0].onstart=function(){started=true};
+   function fin(){if(finished)return;finished=true;var el=Date.now()-t0,min=wait*0.5;clearTimeout(timer);timer=setTimeout(adv,el<min?min-el+400:700)}
+   u.onend=fin;u.onerror=fin;us.forEach(function(q){speechSynthesis.speak(q)});hard(wait*1.5+2500);
+   setTimeout(function(){if(g===gen&&!started&&!finished){finished=true;cancel();var mb=document.getElementById('sm');if(mb&&!pref.mute)mb.textContent='🔇 sem voz';hard(wait+500-1600)}},1600);
+  }catch(e){hard(wait+500)}return wait}
+ /* constrói tarefas de desenho para um passo */
+ function build(items,sid){var tasks=[];items.forEach(function(it,ix){var seed=sid*100+ix+7,c=it.c||'#1e293b',w=it.w||1;
+   if(it.t!=null){tasks.push({kind:'text',it:it,c:c,w:Math.max(.5,String(it.t).length*.18)*w})}
+   else{var ps=it.i?prims(it,seed):shapePrims(it,seed);if(it.bg&&it.i){var s0=(it.s||60);tasks.push({kind:'blob',cx:it.x+s0/2,cy:it.y+s0/2,r:s0*0.62,c:it.bg===true?c:it.bg,w:.12})}ps.forEach(function(p){var tmp=SV('path',{d:p.d});svg.appendChild(tmp);var len=tmp.getTotalLength();svg.removeChild(tmp);tasks.push({kind:'path',p:p,c:p.det?'#64748b':c,len:len,fill:!p.det&&it.f!==false&&p.closed&&(it.i||it.r||it.o),w:Math.max(.08,len/(p.det?260:170))*w,sw:p.det?1.7:(it.sw||(it.i?3:2.8)),det:p.det})})}
+  });return tasks}
+ function applyDone(t,node){if(t.kind==='blob'){node.style.fillOpacity=.13;return}if(t.kind==='path'){node.style.strokeDashoffset=0;if(t.fill){node.style.fillOpacity=.2;if(t.sh)t.sh.style.fillOpacity=.1}}}
+ function mkNode(t){if(t.kind==='blob'){var bl=SV('circle',{cx:t.cx,cy:t.cy,r:t.r,fill:t.c,'fill-opacity':0,stroke:'none'});bl.style.transition='fill-opacity .5s';svg.insertBefore(bl,svg.firstChild);return bl}
+  if(t.kind==='path'){if(t.fill){var sh=SV('path',{d:t.p.d,fill:'#0f172a','fill-opacity':0,stroke:'none',transform:'translate(3,4)'});sh.style.transition='fill-opacity .6s';svg.insertBefore(sh,pen);t.sh=sh}var p=SV('path',{d:t.p.d,fill:t.fill?t.c:'none','fill-opacity':0,stroke:t.c,'stroke-width':t.sw,'stroke-linecap':'round','stroke-linejoin':'round'});p.style.strokeDasharray=t.len;p.style.strokeDashoffset=t.len;p.style.transition='fill-opacity .6s';svg.insertBefore(p,pen);return p}
+  var it=t.it,x=it.x,y=it.y,sz=it.sz||22,tx=SV('text',{x:x,y:y,'font-size':sz,'font-family':FONT,'font-weight':700,fill:t.c,'dominant-baseline':'middle'});tx.textContent='';svg.insertBefore(tx,pen);
+  if(it.a==='m'||it.a==='e'){var m=SV('text',{'font-size':sz,'font-family':FONT,'font-weight':700});m.textContent=it.t;svg.appendChild(m);var wd=m.getComputedTextLength();svg.removeChild(m);t.wd=wd;tx.setAttribute('x',it.a==='m'?x-wd/2:x-wd)}else{var m2=SV('text',{'font-size':sz,'font-family':FONT,'font-weight':700});m2.textContent=it.t;svg.appendChild(m2);t.wd=m2.getComputedTextLength();svg.removeChild(m2)}
+  return tx}
+ function runTasks(tasks,dur,inst){
+  var nodes=tasks.map(mkNode);
+  if(inst){tasks.forEach(function(t,k){if(t.kind==='text')nodes[k].textContent=t.it.t;else{nodes[k].style.transition='none';applyDone(t,nodes[k])}});pen.setAttribute('opacity',0);return}
+  var tot=tasks.reduce(function(a,t){return a+t.w},0)||1,D=Math.max(1.2,Math.min(16,dur)),times=tasks.map(function(t){return t.kind==='blob'?.25:Math.max(.12,D*t.w/tot)}),idx=0,t0=performance.now();pen.setAttribute('opacity',1);
+  function frame(now){var t=tasks[idx];if(!t){pen.setAttribute('opacity',0);raf=0;return}var el=(now-t0)/1000,pr=Math.min(1,el/times[idx]),nd=nodes[idx];
+   if(t.kind==='blob'){nd.style.fillOpacity=.13}else if(t.kind==='path'){nd.style.strokeDashoffset=t.len*(1-pr);var pt=nd.getPointAtLength(t.len*pr);pen.setAttribute('transform','translate('+pt.x+','+pt.y+')')}
+   else{var n=Math.ceil(t.it.t.length*pr);nd.textContent=t.it.t.slice(0,n);var bx=parseFloat(nd.getAttribute('x'));var tmp=SV('text',{'font-size':t.it.sz||22,'font-family':FONT,'font-weight':700});tmp.textContent=t.it.t.slice(0,n);svg.appendChild(tmp);var wv=tmp.getComputedTextLength();svg.removeChild(tmp);pen.setAttribute('transform','translate('+(bx+wv)+','+(t.it.y+(t.it.sz||22)*.35)+')')}
+   if(pr>=1){applyDone(t,nd);idx++;t0=now}
+   raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame)}
+ var ov=null;
+ function clearOv(){if(ov){ov.remove();ov=null}}
+ function showStep(s,inst,wait){var k=s[0];
+  if(k==='clr'){newBoard();bst.y=0;clearOv();return}
+  if(k==='h'||k==='b'||k==='note'||k==='code'||k==='row'||k==='flow'||k==='icons'||k==='tbl'||k==='fig'||k==='figa'||k==='ex'||k==='cmp'){clearOv();var cv=convert(k,s,bst);if(cv){if(cv.nw||!svg){newBoard()}runTasks(build(cv.items,i+1),(wait/1000)*0.8,inst)}return}
+  if(k==='scribe'){clearOv();if(s[1][0]&&s[1][0].nw){newBoard();bst.y=0;s=[s[0],s[1].slice(1),s[2]]}runTasks(build(s[1],i+1),(wait/1000)*0.8,inst);return}
+  if(k==='bits'){clearOv();ov=document.createElement('div');ov.className='ov';var nb=s[1]||8,val=0;ov.innerHTML='<div class="bv"></div><div class="bits"></div>';var bw=ov.querySelector('.bits'),bv=ov.querySelector('.bv'),bs=[];function up(){val=0;bs.forEach(function(b,j){if(b.on)val+=Math.pow(2,nb-1-j)});bv.textContent=val}
+   for(var j=0;j<nb;j++){(function(j){var c=document.createElement('div');var b=document.createElement('button');b.className='bit';b.textContent='0';b.on=false;b.onclick=function(){b.on=!b.on;b.textContent=b.on?'1':'0';b.classList.toggle('on',b.on);up()};bs.push(b);var w=document.createElement('div');w.className='bw';w.textContent=Math.pow(2,nb-1-j);c.appendChild(b);c.appendChild(w);bw.appendChild(c)})(j)}up();BD.appendChild(ov);return}
+  if(k==='quiz'){clearOv();ov=document.createElement('div');ov.className='ov qz';ov.innerHTML='<div class="q">🧠 '+esc(s[1])+'</div>';var right=s[3],ans=false;s[2].forEach(function(t,j){var b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=function(){if(ans)return;ans=true;b.classList.add(j===right?'ok':'no');if(j!==right)ov.querySelectorAll('.o')[right].classList.add('ok');var w=document.createElement('div');w.className='w';w.textContent=(j===right?'✅ Isso! ':'❌ Quase. ')+s[4];ov.appendChild(w);hold=false;Cp.textContent=s[4];say((j===right?'Isso mesmo. ':'Quase. ')+s[4])};ov.appendChild(b)});BD.appendChild(ov);if(inst||window.__LFAST){ov.querySelectorAll(".o")[right].classList.add("ok")}else hold=true;return}
+ }
+ function show(n,inst){i=n;hold=false;var s=steps[i];document.getElementById('sp').style.width=((i+1)/steps.length*100)+'%';var t=s[s.length-1];Cp.textContent=t.replace(/[«»]/g,'');var wait=Math.max(2200,t.replace(/[«»]/g,'').length*66/pref.rate)+400;if(s[0]==='clr'||!svg)newBoard();showStep(s,!!window.__LINST,wait);say(t)}
+ function next(){if(i+1>=steps.length)return end();show(i+1)}
+ function prev(){bst.y=0;var j=Math.max(0,i-1),start=0;for(var q=j;q>=0;q--){if(steps[q][0]==='clr'){start=q;break}}newBoard();clearOv();for(var q2=start;q2<j;q2++){showStep(steps[q2],true,0)}show(j)}
+ function end(){gen++;clearTimeout(timer);cancel();cancelAnim();playing=false;hold=false;root.innerHTML='<div class="lt"><button id="sx">✕</button><b>'+esc(aula.title)+'</b></div><div class="tr"><h2>Aula concluída 🎓</h2><div class="ct" style="padding:0;margin:10px 0"><button class="pl" id="sd">Concluir aula</button><button id="sa">↺ Rever</button></div><h3>Texto da aula</h3>'+steps.filter(function(s){return s[0]!=='clr'}).map(function(s){return '<p>'+esc(String(s[s.length-1]).replace(/[«»]/g,''))+'</p>'}).join('')+'</div>';
+  document.getElementById('sx').onclick=close;document.getElementById('sd').onclick=function(){close();if(o.onDone)o.onDone()};document.getElementById('sa').onclick=function(){play(aula,o)}}
+ function close(){gen++;playing=false;clearTimeout(timer);cancel();cancelAnim();root.classList.remove('on');root.innerHTML='';cur=null;if(o.onClose)o.onClose()}
+ var cur={stop:function(){gen++;playing=false;clearTimeout(timer);cancel();cancelAnim();root.classList.remove('on');root.innerHTML=''}};window.__scribeCur=cur;
+ document.getElementById('sx').onclick=close;
+ document.getElementById('sq').onclick=function(){if(playing){playing=false;gen++;clearTimeout(timer);cancel();this.textContent='▶ Continuar'}else{playing=true;this.textContent='⏸ Pausar';if(!hold)say(steps[i][steps[i].length-1])}};
+ document.getElementById('sn').onclick=function(){gen++;clearTimeout(timer);cancel();next()};
+ document.getElementById('sv').onclick=function(){gen++;clearTimeout(timer);cancel();prev()};
+ document.getElementById('sm').onclick=function(){pref.mute=!pref.mute;sp();this.textContent=pref.mute?'🔇':'🔊';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
+ document.getElementById('sr').onclick=function(){pref.rate=pref.rate>=1.5?1:pref.rate+0.25;sp();this.textContent=pref.rate+'x';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
+ document.getElementById('st').onclick=function(){var m='';try{var v=speechSynthesis.getVoices()||[];var pt=v.filter(function(x){return /^pt/i.test(x.lang)});m='Vozes no aparelho: '+v.length+' (português: '+(pt.length?pt.map(function(x){return x.name}).join(', '):'nenhuma')+').';var q=new SpeechSynthesisUtterance('Olá! Se você está ouvindo isso, a voz funciona.');q.lang='pt-BR';if(voice)q.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(q)}catch(e){m='Este navegador não tem voz.'}Cp.textContent=m};
+ next()}
+function stop(){base.stop();if(window.__scribeCur){window.__scribeCur.stop();window.__scribeCur=null}}
+window.Lousa={play:play,stop:stop};
+})();
+
+window.AUX_note=function(h,p){var re=/([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ\/ -]{2,24}):\s*[“"]([^”"]{4,90})[”"]/g,m,pairs=[];while((m=re.exec(p))&&pairs.length<2)pairs.push([m[1],[m[2]]]);if(pairs.length===2)return ["cmp",pairs,p];return ["note",h,p]};
+window.AULAS=window.AULAS||{};window.AX=function(id,steps,at){var a=window.AULAS[id];if(!a){console.warn('AX sem aula',id);return}if(at==null||at>a.steps.length)at=a.steps.length;a.steps.splice.apply(a.steps,[at,0].concat(steps))};
+
+window.AULAS=window.AULAS||{};function AU(id,t,s){window.AULAS[id]={title:t,steps:s}}
+
+AU("u1","Fale com o computador",[
+["h","O que é programar?","Programar é escrever instruções, passo a passo, para o computador obedecer. Ele não adivinha nada: faz exatamente o que você escrever, na ordem que escrever. Por isso, a primeira habilidade de quem programa é explicar as coisas com clareza."],
+["note","Receita de bolo","Um programa é como uma receita. Uma lista de passos, em ordem. Se você pular um passo, o bolo não sai certo, e o computador também não."],
+["code","print(\"Olá, mundo!\")","Este é o seu primeiro comando. A palavra print significa imprimir, e ela escreve algo na tela. O que fica dentro dos parênteses e das aspas é o que vai aparecer. Aqui, vai aparecer: Olá, mundo."],
+["clr","Aspas e parênteses."],
+["b","Aspas marcam texto","Tudo que está entre aspas é texto. Em Python, texto se chama string. Sem as aspas, o Python pensa que é o nome de outra coisa e dá erro."],
+["b","Parênteses guardam o que o comando usa","Depois de print vêm sempre os parênteses. Dentro deles vai aquilo que você quer mostrar."],
+["code","print(\"Reino Python\")\nprint(2026)\nprint(3 + 4)","Número não precisa de aspas. Se você escrever 3 mais 4, o Python faz a conta e mostra sete. Mas se escrever entre aspas, ele só repete o texto, sem calcular."],
+["clr","Pular linha e separar."],
+["code","print(\"Linha 1\\nLinha 2\")","A barra invertida seguida de n significa nova linha. Então o texto sai em duas linhas."],
+["code","print(\"a\", \"b\", sep=\"-\")\nprint(\"fim\", end=\"!\")","O parâmetro sep muda o que fica entre os itens, e o end muda o que vem no final. Normalmente o print termina com uma nova linha, mas você pode trocar isso."],
+["note","Comentários","Tudo o que vem depois de um jogo da velha, a cerquilha, é ignorado pelo Python. Serve para você escrever lembretes para si mesmo e para outras pessoas."],
+["h","Resumo","Programar é dar instruções claras. O print mostra coisas na tela. Texto vai entre aspas, número não. E o computador faz exatamente o que você escreveu, nem mais, nem menos."]
+]);
+AU("u2","Variáveis: caixinhas com nome",[
+["h","Guardar para usar depois","Um programa precisa lembrar de coisas: o nome do jogador, a pontuação, o preço. Para isso existem as variáveis. Uma variável é uma caixinha com uma etiqueta, que guarda um valor."],
+["code","nome = \"Junior\"\nidade = 30\nprint(nome)","O sinal de igual aqui não significa igualdade. Ele significa guardar. Lemos assim: nome recebe Junior. Depois, quando escrevemos nome no print, o Python abre a caixinha e mostra o que tem dentro."],
+["note","Sinal de igual guarda da direita para a esquerda","O valor da direita vai para a caixinha da esquerda. Sempre nessa direção."],
+["clr","Mudar o valor."],
+["code","vidas = 3\nvidas = vidas - 1\nprint(vidas)","Dá para trocar o conteúdo da caixinha. Aqui, o Python primeiro calcula vidas menos um, que dá dois, e guarda esse resultado de volta em vidas. Agora ela vale dois."],
+["h","Tipos de valor","Cada valor tem um tipo. Inteiro, ou int, é número sem vírgula. Float é número com casas decimais. String é texto. E booleano, ou bool, é verdadeiro ou falso."],
+["tbl",[["Tipo","Exemplo"],["int","42"],["float","3.14"],["str","\"oi\""],["bool","True"]],"Você pode descobrir o tipo de qualquer valor com o comando type. Isso ajuda muito quando algo dá erro estranho."],
+["clr","Regras de nomes."],
+["b","Sem espaços","Use sublinhado no lugar: nome_completo."],
+["b","Não comece com número","1nome dá erro, nome1 funciona."],
+["b","Maiúscula é diferente de minúscula","Idade e idade são duas variáveis diferentes."],
+["clr","f-string."],
+["code","nome = \"Ana\"\nprint(f\"Olá, {nome}!\")","Colocando um f antes das aspas, você pode escrever variáveis dentro do texto, entre chaves. É a forma mais prática de montar frases com valores."]
+]);
+AU("u3","Contas e matemática",[
+["h","Python como calculadora","Python faz contas. Mais é o sinal de mais, menos é o sinal de menos, vezes é o asterisco, e dividir é a barra."],
+["tbl",[["Conta","Símbolo","Exemplo"],["Soma","+","5 + 2 dá 7"],["Subtração","-","5 - 2 dá 3"],["Multiplicação","*","5 * 2 dá 10"],["Divisão","/","5 / 2 dá 2.5"],["Potência","**","5 ** 2 dá 25"]],"Repare que a divisão com uma barra sempre devolve número com vírgula, mesmo quando a conta é exata."],
+["clr","Divisão inteira e resto."],
+["code","print(7 // 2)\nprint(7 % 2)","Duas barras fazem a divisão inteira: sete dividido por dois dá três, jogando fora a sobra. O sinal de porcentagem dá o resto da divisão, que aqui é um."],
+["note","Para que serve o resto?","Para saber se um número é par: se o resto da divisão por dois for zero, é par. Também serve para ciclos, como os dias da semana."],
+["clr","Ordem das contas."],
+["code","print(2 + 3 * 4)\nprint((2 + 3) * 4)","Como na matemática da escola, a multiplicação vem antes da soma. Então o primeiro dá catorze. Com parênteses, a soma vem primeiro, e o resultado é vinte."],
+["clr","Arredondar e converter."],
+["code","print(round(3.14159, 2))\nprint(int(3.9))\nprint(float(\"2.5\"))","A função round arredonda, e o segundo número diz quantas casas. O int corta a parte decimal, sem arredondar. E o float transforma um texto em número com vírgula."],
+["h","Resumo","Python faz todas as contas, respeita a ordem da matemática, e você manda no que é feito primeiro usando parênteses."]
+]);
+AU("u4","Perguntando pro usuário",[
+["h","Programas conversam","Até agora o programa só falava. Com o input, ele também escuta. O input mostra uma pergunta e espera a pessoa digitar."],
+["code","nome = input(\"Seu nome? \")\nprint(\"Olá,\", nome)","O texto dentro do input é a pergunta. O que a pessoa digitar é guardado na variável nome."],
+["note","Atenção: input sempre devolve texto","Mesmo que a pessoa digite 25, o Python recebe o texto 25, e não o número. Você não consegue somar texto como se fosse número."],
+["clr","Convertendo."],
+["code","idade = int(input(\"Idade? \"))\nprint(idade + 1)","Para transformar em número, embrulhamos o input com int. Agora podemos fazer contas. Para números com vírgula, use float."],
+["h","O padrão de todo programa","Quase todo programa segue três passos: entrada, processamento e saída. Pegar dados, fazer algo com eles, mostrar o resultado."],
+["flow",["Entrada (input)","Processamento (contas)","Saída (print)"],"Guarde esse modelo. Você vai usá-lo em praticamente tudo que fizer."],
+["code","a = float(input(\"Preço: \"))\nb = int(input(\"Quantidade: \"))\nprint(f\"Total: {a * b}\")","Aqui está um programa completo. Pergunta o preço e a quantidade, multiplica, e mostra o total."]
+]);
+AU("u5","Se isso, então aquilo",[
+["h","Tomar decisões","Até agora o programa seguia uma linha reta. Com o if, ele escolhe caminhos. O if significa se. Se a condição for verdadeira, faz o bloco. Se não, pula."],
+["code","idade = 20\nif idade >= 18:\n    print(\"Maior de idade\")","Depois do if vem uma pergunta, e dois pontos. A linha de baixo, com o recuo, só roda se a resposta for sim."],
+["note","O recuo importa","Em Python, o espaço no começo da linha mostra o que pertence ao if. Use quatro espaços. Sem recuo, dá erro."],
+["tbl",[["Símbolo","Pergunta"],["==","é igual?"],["!=","é diferente?"],[">","é maior?"],["<","é menor?"],[">=","maior ou igual?"],["<=","menor ou igual?"]],"Cuidado: um sinal de igual guarda um valor. Dois sinais de igual comparam."],
+["clr","else e elif."],
+["code","nota = 6\nif nota >= 7:\n    print(\"Aprovado\")\nelif nota >= 5:\n    print(\"Recuperação\")\nelse:\n    print(\"Reprovado\")","O else cobre o que sobrou. O elif é um se-não-se, para um terceiro caminho. O Python testa de cima para baixo e executa só o primeiro que for verdadeiro."],
+["clr","Combinando condições."],
+["b","and","Os dois lados precisam ser verdadeiros."],
+["b","or","Basta um lado ser verdadeiro."],
+["b","not","Inverte: o que era verdadeiro vira falso."],
+["code","if idade >= 18 and tem_carteira:\n    print(\"Pode dirigir\")","Aqui, a pessoa só pode dirigir se tiver idade e carteira. Se faltar uma, não passa."]
+]);
+AU("u6","Repetindo sem cansar",[
+["h","Repetição","Imagine escrever print cem vezes. Não faz sentido. Para isso existem os laços, ou loops, que repetem um bloco de código."],
+["code","for i in range(5):\n    print(i)","O for repete para cada valor. O range de cinco gera os números de zero a quatro, e o i recebe cada um por vez. Atenção: começa em zero e termina antes do cinco."],
+["note","range pode ter começo e passo","range de um a dez vai de um até nove. E range de zero a dez, de dois em dois, dá os pares."],
+["clr","while."],
+["code","vidas = 3\nwhile vidas > 0:\n    print(vidas)\n    vidas = vidas - 1","O while repete enquanto a condição for verdadeira. Aqui, enquanto tiver vidas. A cada volta, diminuímos uma vida, e quando chega a zero, o laço termina."],
+["note","Cuidado com o laço infinito","Se a condição nunca ficar falsa, o programa nunca para. Sempre garanta que algo dentro do while muda a condição."],
+["clr","break e continue."],
+["b","break","Sai do laço na hora."],
+["b","continue","Pula para a próxima volta, ignorando o resto do bloco."],
+["clr","Acumulador."],
+["code","total = 0\nfor n in range(1, 6):\n    total = total + n\nprint(total)","Um padrão muito comum: começar uma variável em zero e ir somando. Aqui, somamos de um a cinco, e o resultado é quinze."]
+]);
+AU("u7","Listas: várias coisas numa só",[
+["h","Uma fila de valores","Uma lista guarda vários valores em ordem, numa variável só. Escreve-se entre colchetes, separando por vírgula."],
+["code","frutas = [\"maçã\", \"uva\", \"pera\"]\nprint(frutas[0])","Cada item tem uma posição, chamada índice. O primeiro é o zero, não o um. Então frutas de zero é maçã."],
+["note","Índice negativo","Menos um pega o último item, menos dois o penúltimo. Muito prático."],
+["clr","Mexendo na lista."],
+["tbl",[["Comando","O que faz"],["append(x)","adiciona no fim"],["insert(i, x)","adiciona na posição i"],["remove(x)","tira o valor x"],["pop()","tira e devolve o último"],["sort()","ordena"],["len(lista)","quantos itens"]],"Esses são os comandos mais usados. A maioria altera a lista original."],
+["clr","Percorrer e fatiar."],
+["code","for f in frutas:\n    print(f)\nprint(frutas[0:2])","O for percorre cada item direto. Já o fatiamento, com dois pontos, pega um pedaço: do índice zero até antes do dois."],
+["clr","Cuidado ao copiar."],
+["code","a = [1, 2]\nb = a\nb.append(3)\nprint(a)","Isso não faz uma cópia. As duas variáveis apontam para a mesma lista. Então a também ganha o três. Para copiar de verdade, use a ponto copy."]
+]);
+AU("u8","Textos: cortar, trocar, formatar",[
+["h","Texto é uma sequência","Um texto funciona como uma lista de letras. Cada letra tem um índice, e dá para fatiar do mesmo jeito."],
+["code","s = \"Python\"\nprint(s[0])\nprint(s[1:4])\nprint(len(s))","s de zero é a letra P. A fatia de um a quatro dá yth. E len diz o tamanho: seis."],
+["note","Texto não muda","Strings são imutáveis. Os métodos não alteram o original: devolvem um texto novo."],
+["tbl",[["Método","Resultado"],["upper()","tudo maiúsculo"],["lower()","tudo minúsculo"],["strip()","tira espaços das pontas"],["replace(a, b)","troca a por b"],["split()","quebra em lista"],["join(lista)","junta uma lista num texto"]],"Com esses seis você resolve a maior parte dos problemas com texto."],
+["clr","Procurar e conferir."],
+["code","t = \"banana\"\nprint(\"nan\" in t)\nprint(t.count(\"a\"))\nprint(t.startswith(\"ba\"))","A palavra in verifica se um pedaço existe. O count conta quantas vezes aparece, e o startswith confere o começo."]
+]);
+AU("u9","Dicionários: ficha de cada coisa",[
+["h","Uma ficha com campos","Uma lista guarda coisas por posição. Um dicionário guarda por nome. Cada item tem uma chave e um valor, como uma ficha de cadastro."],
+["code","heroi = {\"nome\": \"Ana\", \"nivel\": 5}\nprint(heroi[\"nome\"])","Usamos chaves, e cada item é chave, dois pontos, valor. Para consultar, colocamos a chave entre colchetes."],
+["code","heroi[\"nivel\"] = 6\nheroi[\"vida\"] = 100","Para mudar ou criar um campo, basta atribuir. Se a chave existe, muda. Se não existe, é criada."],
+["clr","Consultar com segurança."],
+["code","print(heroi.get(\"arma\", \"nenhuma\"))","Se a chave não existir, o colchete dá erro. O get devolve um valor padrão, e o programa continua."],
+["clr","Percorrer."],
+["code","for chave, valor in heroi.items():\n    print(chave, valor)","O items entrega chave e valor juntos."],
+["clr","Padrão: contar."],
+["code","contagem = {}\nfor letra in \"banana\":\n    contagem[letra] = contagem.get(letra, 0) + 1","Esse é um padrão clássico: para cada letra, pegamos a contagem atual, ou zero se não existir, e somamos um. No final, a tem três, n tem dois e b tem um."]
+]);
+
+AU("u10","Funções: seus comandos",[
+["h","Criar seu próprio comando","Uma função é um bloco de código com nome, que você escreve uma vez e usa quantas vezes quiser. Evita repetição e deixa o programa organizado."],
+["code","def saudar(nome):\n    print(f\"Olá, {nome}!\")\n\nsaudar(\"Ana\")\nsaudar(\"Beto\")","A palavra def define a função. Depois vem o nome, os parâmetros entre parênteses e dois pontos. O corpo tem recuo. Para usar, chamamos pelo nome."],
+["note","Parâmetro e argumento","Parâmetro é a variável na definição. Argumento é o valor que você passa na chamada."],
+["clr","Valor padrão."],
+["code","def potencia(base, exp=2):\n    return base ** exp","Se o parâmetro tem um valor padrão, ele é opcional. Chamar potencia de cinco dá vinte e cinco."],
+["clr","print ou return?"],
+["tbl",[["","print","return"],["O que faz","mostra na tela","devolve o valor"],["Dá pra usar depois?","não","sim"]],"Esta é uma das maiores confusões de quem começa. O print só mostra. O return entrega o resultado para quem chamou, e você pode guardar numa variável ou usar em outra conta."],
+["code","def dobro(x):\n    return x * 2\n\nr = dobro(5)\nprint(r + 1)","Aqui o resultado onze só é possível porque a função devolveu o valor."],
+["h","Recursão","Uma função pode chamar a si mesma. Precisa sempre de um caso base, que para a repetição, senão ela nunca termina. Veremos isso em detalhe em outra aula."]
+]);
+AU("u11","Erros e arquivos",[
+["h","Erros fazem parte","Todo programador recebe erros o tempo todo. A mensagem de erro não é uma bronca: é uma pista dizendo o que e onde deu errado."],
+["b","A última linha diz o tipo","Por exemplo, ZeroDivisionError ou ValueError."],
+["b","Acima, o número da linha","Mostra onde aconteceu."],
+["clr","try e except."],
+["code","try:\n    n = int(input(\"Número: \"))\n    print(10 / n)\nexcept ValueError:\n    print(\"Isso não é número\")\nexcept ZeroDivisionError:\n    print(\"Não dá pra dividir por zero\")","O try tenta executar. Se ocorrer o erro previsto, o except assume e o programa não quebra. Você pode ter um except para cada tipo de erro."],
+["clr","Arquivos."],
+["code","with open(\"notas.txt\", \"w\") as f:\n    f.write(\"oi\\n\")\n\nwith open(\"notas.txt\") as f:\n    print(f.read())","O open abre um arquivo. O modo w escreve, e r lê. O with fecha o arquivo sozinho no fim, mesmo se houver erro. Sempre prefira o with."],
+["note","Cuidado com o modo w","Ele apaga o conteúdo anterior. Para acrescentar no final, use o modo a."]
+]);
+AU("u12","Classes: moldes de objetos",[
+["h","Molde e objeto","Uma classe é um molde. Um objeto é uma coisa feita com esse molde. A classe Cachorro descreve o que todo cachorro tem e faz. O Rex e a Mel são objetos dessa classe."],
+["code","class Heroi:\n    def __init__(self, nome):\n        self.nome = nome\n        self.vida = 100\n\n    def apanhar(self, dano):\n        self.vida -= dano\n\nh = Heroi(\"Ana\")\nh.apanhar(30)\nprint(h.vida)","O método init roda quando o objeto é criado, e define o estado inicial. O self é o próprio objeto. Os atributos, como vida, pertencem a cada objeto separadamente. E o método apanhar muda o estado."],
+["note","Cada objeto tem o seu estado","Se criar outro herói, ele terá a própria vida, sem relação com a da Ana."],
+["clr","Herança."],
+["code","class Mago(Heroi):\n    def lancar(self):\n        print(self.nome, \"lança fogo\")","Uma classe filha herda tudo da classe mãe, e acrescenta o que é só dela. Assim você reaproveita código."]
+]);
+AU("u13","Atalhos e bibliotecas",[
+["h","List comprehension","É uma forma de montar uma lista em uma linha."],
+["code","quadrados = [x * x for x in range(5)]\npares = [x for x in range(10) if x % 2 == 0]","Lemos: x ao quadrado, para cada x no range. A segunda tem um filtro: só os que são pares. Funciona como um for compactado."],
+["clr","sorted e lambda."],
+["code","nomes = [\"Bia\", \"ana\", \"Caio\"]\nprint(sorted(nomes, key=lambda n: n.lower()))","O sorted devolve uma lista ordenada. O parâmetro key diz o critério. A lambda é uma mini-função sem nome, escrita na hora."],
+["clr","Módulos."],
+["code","import math\nprint(math.sqrt(16))\nfrom random import randint\nprint(randint(1, 6))","Módulos são ferramentas prontas. O import traz um módulo inteiro. O from import traz só uma peça. Python vem com muitos: math, random, datetime e outros."]
+]);
+AU("u14","Comprehensions: listas em uma linha",[
+["h","Montar listas em uma linha","A comprehension substitui um for com append por uma expressão só."],
+["code","dobros = [n * 2 for n in [1, 2, 3]]","Lê-se: n vezes dois, para cada n na lista. Resultado: dois, quatro, seis."],
+["code","grandes = [n for n in nums if n > 10]","Com um if no final, você filtra. Entram só os que passam na condição."],
+["code","rotulos = [\"par\" if n % 2 == 0 else \"ímpar\" for n in range(4)]","Quando o if/else vem antes do for, ele escolhe o valor de cada item."],
+["clr","Dicionários e conjuntos."],
+["code","quad = {n: n * n for n in range(4)}\nunicos = {c for c in \"banana\"}","Com chaves e dois pontos, monta um dicionário. Com chaves sem dois pontos, um conjunto, que não repete."],
+["note","Bom senso","Se a comprehension ficou longa e difícil de ler, volte ao for comum. Código claro vale mais que código curto."]
+]);
+AU("u15","Tuplas, conjuntos e desempacotar",[
+["h","Tupla","Uma tupla é uma lista que não pode ser mudada. Escreve-se com parênteses."],
+["code","ponto = (3, 4)\nx, y = ponto","A segunda linha é o desempacotamento: cada valor vai para uma variável. Muito usado quando uma função devolve vários valores."],
+["h","Conjunto","Um conjunto, ou set, guarda valores sem repetição e sem ordem."],
+["code","a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)\nprint(a | b)\nprint(a - b)","O e comercial dá a interseção, o que está nos dois. A barra dá a união, tudo junto. O menos dá a diferença, o que está só no primeiro."],
+["note","Remover duplicados","Transformar uma lista em set e voltar para lista é o jeito mais rápido de tirar repetidos."],
+["code","unicos = list(set([1, 1, 2, 3, 3]))","Mas atenção: a ordem original pode se perder."]
+]);
+AU("u16","Funções avançadas",[
+["h","Argumentos nomeados","Você pode chamar uma função dizendo o nome de cada parâmetro. Isso deixa a leitura clara e a ordem deixa de importar."],
+["code","def criar(nome, nivel=1, classe=\"guerreiro\"):\n    ...\n\ncriar(\"Ana\", classe=\"mago\")","Aqui o nível fica no padrão, e só a classe é trocada."],
+["clr","args e kwargs."],
+["code","def somar(*numeros):\n    return sum(numeros)\n\nprint(somar(1, 2, 3, 4))","Com uma estrela, a função aceita qualquer quantidade de argumentos, que chegam numa tupla. Com duas estrelas, aceita nomeados, que chegam num dicionário."],
+["clr","Escopo."],
+["code","x = 10\ndef f():\n    x = 5\n    return x\nf()\nprint(x)","Variáveis criadas dentro da função existem só lá. O x de fora continua dez. Cada função tem o seu espaço."],
+["note","Docstring","O texto entre três aspas logo depois do def explica o que a função faz. O comando help mostra essa explicação."]
+]);
+AU("u17","Funções de ordem superior",[
+["h","Funções são valores","Em Python, uma função pode ser guardada numa variável e passada para outra função. Quem recebe funções, ou devolve, é chamada de ordem superior."],
+["code","nums = [1, 2, 3, 4]\nprint(list(map(lambda n: n * 2, nums)))\nprint(list(filter(lambda n: n > 2, nums)))","O map aplica a função em cada item. O filter mantém só os que dão verdadeiro."],
+["code","for i, nome in enumerate([\"a\", \"b\"]):\n    print(i, nome)\nfor a, b in zip([1, 2], [\"x\", \"y\"]):\n    print(a, b)","O enumerate dá o índice junto. O zip junta duas listas, par a par."],
+["clr","any, all, min e max."],
+["b","any","Verdadeiro se pelo menos um for verdadeiro."],
+["b","all","Verdadeiro só se todos forem."],
+["b","max e min com key","O key diz como comparar. Por exemplo, o mais longo de uma lista de textos."],
+["code","from functools import reduce\nreduce(lambda a, b: a + b, [1, 2, 3])","O reduce vai juntando tudo em um valor só. Aqui, soma e dá seis."]
+]);
+AU("u18","Recursão",[
+["h","Uma função que chama a si mesma","Recursão resolve um problema grande quebrando em versões menores do mesmo problema."],
+["code","def fatorial(n):\n    if n <= 1:\n        return 1\n    return n * fatorial(n - 1)","Todo recursivo tem duas partes. O caso base, que para: aqui, quando n é um ou menos. E o passo recursivo, que se aproxima do caso base."],
+["flow",["fatorial(3)","3 × fatorial(2)","2 × fatorial(1)","1"],"As chamadas ficam esperando, uma dentro da outra, até chegar ao caso base. Depois, as respostas voltam multiplicando."],
+["note","Sem caso base, erro","A recursão infinita estoura a pilha e dá RecursionError."],
+["clr","Custo."],
+["b","Pode ser lenta","Fibonacci ingênuo repete os mesmos cálculos. Dá para resolver com cache."],
+["b","Ótima para dados aninhados","Pastas dentro de pastas, listas dentro de listas."],
+["code","def achatar(x):\n    if not isinstance(x, list):\n        return [x]\n    r = []\n    for i in x:\n        r += achatar(i)\n    return r","Aqui a recursão percorre listas dentro de listas, em qualquer profundidade."]
+]);
+AU("u19","Iteradores e geradores",[
+["h","Iterar","Iterar é percorrer os itens um a um. Listas, textos, dicionários e ranges são iteráveis, e o for sabe lidar com todos."],
+["code","def contagem(n):\n    i = 0\n    while i < n:\n        yield i\n        i += 1","Um gerador usa yield no lugar de return. Ele entrega um valor, pausa, e retoma de onde parou quando pedem o próximo."],
+["code","for x in contagem(3):\n    print(x)","Os valores são produzidos sob demanda, um de cada vez."],
+["note","Por que usar","Memória. Uma lista com um bilhão de números não cabe, mas um gerador produz um por vez, sem guardar todos."],
+["clr","itertools."],
+["code","import itertools\nlist(itertools.islice(itertools.count(), 3))","O módulo itertools tem ferramentas prontas, como count, que conta sem fim, e islice, que corta um pedaço."]
+]);
+AU("u20","Closures e decoradores",[
+["h","Função dentro de função","Você pode definir uma função dentro de outra. A de dentro lembra das variáveis da de fora. Isso se chama closure."],
+["code","def contador():\n    n = 0\n    def inc():\n        nonlocal n\n        n += 1\n        return n\n    return inc\n\nc = contador()\nc(); c()","O nonlocal avisa que queremos mudar o n da função de fora. Cada chamada soma um, e o contador lembra."],
+["clr","Decorador."],
+["code","def avisar(f):\n    def nova(*a, **k):\n        print(\"antes\")\n        r = f(*a, **k)\n        print(\"depois\")\n        return r\n    return nova\n\n@avisar\ndef oi():\n    print(\"oi\")","Um decorador recebe uma função e devolve uma versão turbinada dela. O arroba antes do def é o atalho para aplicar."],
+["note","wraps","Use functools wraps dentro do decorador para preservar o nome e a documentação da função original."]
+]);
+
+AU("u21","Arquivos e JSON",[
+["h","Guardar para depois","Variáveis somem quando o programa termina. Arquivos guardam os dados de forma permanente."],
+["code","with open(\"dados.txt\", \"w\") as f:\n    f.write(\"linha 1\\n\")\nwith open(\"dados.txt\") as f:\n    for linha in f:\n        print(linha.strip())","Escrevemos com o modo w e lemos com o modo r. Percorrer o arquivo com for lê linha por linha, e strip tira a quebra de linha."],
+["h","JSON","JSON é um formato de texto que guarda dicionários e listas. É o idioma da internet."],
+["code","import json\njson.dump({\"nome\": \"Ana\"}, open(\"a.json\", \"w\"))\nd = json.load(open(\"a.json\"))","O dump salva, e o load lê de volta como dicionário."],
+["note","Arquivo que não existe","Use try com FileNotFoundError, para o programa não quebrar."]
+]);
+AU("u22","Expressões regulares (regex)",[
+["h","Procurar padrões","Uma regex descreve um padrão de texto, como um telefone ou um e-mail, em vez de um texto fixo."],
+["tbl",[["Símbolo","Significa"],["\\d","um dígito"],["\\w","letra, número ou sublinhado"],["+","um ou mais"],["*","zero ou mais"],["?","opcional"],["^ e $","começo e fim"]],"Com poucos símbolos você já descreve muita coisa."],
+["code","import re\nre.findall(r\"\\d+\", \"tenho 3 gatos e 12 peixes\")","O findall devolve todos os trechos que combinam. Aqui, três e doze. O r antes das aspas evita problemas com a barra invertida."],
+["clr","Grupos."],
+["code","m = re.search(r\"(\\d+)-(\\d+)\", \"tel 11-9999\")\nprint(m.group(1))\nre.sub(r\"\\s+\", \" \", \"a    b\")","Parênteses criam grupos, para extrair partes. O sub troca o que combinou por outra coisa, como espaços repetidos por um só."]
+]);
+AU("u23","Orientação a objetos avançada",[
+["h","Métodos especiais","Os métodos com dois sublinhados dos dois lados, chamados dunder, fazem o objeto se comportar como tipos nativos."],
+["code","class Ponto:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n    def __add__(self, o):\n        return Ponto(self.x + o.x, self.y + o.y)","O str define como o objeto aparece no print. O add faz o sinal de mais funcionar entre dois pontos."],
+["clr","Decoradores de métodos."],
+["b","property","Faz um método parecer um atributo, para calcular na hora."],
+["b","classmethod","Recebe a classe, e serve de construtor alternativo."],
+["b","staticmethod","Função ligada à classe, sem usar objeto nem classe."],
+["clr","Herança e polimorfismo."],
+["code","class Animal:\n    def falar(self): ...\nclass Gato(Animal):\n    def falar(self): print(\"miau\")","Polimorfismo é tratar objetos diferentes do mesmo jeito: chamar falar em qualquer animal, e cada um responde à sua maneira. O super chama a versão da classe mãe."],
+["note","dataclass","Com o decorador dataclass, o Python escreve sozinho o init, o repr e a comparação. Ótimo para classes que só guardam dados."]
+]);
+AU("u24","Estruturas de dados",[
+["h","Pilha","Uma pilha funciona como pratos empilhados: o último a entrar é o primeiro a sair. Em Python, é uma lista com append e pop."],
+["h","Fila","Uma fila funciona como a do mercado: o primeiro a entrar é o primeiro a sair. Use deque, do módulo collections, porque tirar do começo de uma lista comum é lento."],
+["clr","Ajudantes de collections."],
+["b","Counter","Conta quantas vezes cada item aparece."],
+["b","defaultdict","Dicionário que cria valor padrão para chaves novas."],
+["b","namedtuple","Tupla com nomes para os campos."],
+["code","from collections import Counter\nCounter(\"banana\").most_common(1)","O Counter resolve em uma linha o padrão de contar. O most_common devolve o mais frequente."],
+["h","Fila de prioridade","O heapq mantém o menor item sempre pronto para sair. Serve para tarefas por prioridade."],
+["note","Como escolher","Precisa de ordem e posição, use lista. Precisa buscar por nome, dicionário. Precisa de itens únicos ou testar presença, conjunto."]
+]);
+AU("u25","Algoritmos e eficiência",[
+["h","Algoritmo","Um algoritmo é um passo a passo para resolver um problema. Mas existem jeitos rápidos e jeitos lentos de resolver o mesmo problema."],
+["h","Big-O","A notação Big-O descreve como o tempo cresce quando a entrada cresce."],
+["tbl",[["Notação","Exemplo"],["O(1)","acessar item por índice"],["O(log n)","busca binária"],["O(n)","percorrer uma lista"],["O(n²)","dois laços aninhados"]],"Com mil itens, o n ao quadrado já faz um milhão de passos. Com um milhão de itens, mil bilhões. A diferença é gigante."],
+["clr","Busca binária."],
+["code","def busca(lista, alvo):\n    ini, fim = 0, len(lista) - 1\n    while ini <= fim:\n        meio = (ini + fim) // 2\n        if lista[meio] == alvo: return meio\n        if lista[meio] < alvo: ini = meio + 1\n        else: fim = meio - 1\n    return -1","Em uma lista ordenada, olhamos o meio e descartamos metade a cada passo. Em mil itens, bastam dez passos."],
+["h","Dividir para conquistar","Quebrar o problema em partes menores, resolver cada uma e juntar. É a ideia por trás da ordenação merge sort. E a memoização guarda resultados já calculados para não repetir contas."]
+]);
+AU("u26","Testes, tipos e código limpo",[
+["h","assert","O assert é o teste mais simples: afirma que algo é verdadeiro, e interrompe o programa se não for."],
+["code","def dobro(x): return x * 2\nassert dobro(3) == 6","Escrever testes dá segurança para mudar o código sem medo de quebrar o que já funcionava."],
+["h","Erros próprios","Com raise, você mesmo avisa que algo está errado."],
+["code","def sacar(saldo, v):\n    if v > saldo:\n        raise ValueError(\"saldo insuficiente\")\n    return saldo - v","Falhar rápido e com uma mensagem clara é melhor que continuar com dados errados."],
+["clr","Tipos e documentação."],
+["code","def area(l: float, a: float) -> float:\n    \"\"\"Calcula a área do retângulo.\"\"\"\n    return l * a","Type hints dizem os tipos esperados, e a docstring explica a função. O Python não obriga, mas ajuda muito quem lê."],
+["note","Código limpo","Nomes claros, funções pequenas que fazem uma coisa só, e sem repetição."]
+]);
+AU("u27","Biblioteca padrão na prática",[
+["h","datetime","Para datas e horas, use o datetime."],
+["code","from datetime import datetime, timedelta\nagora = datetime.now()\namanha = agora + timedelta(days=1)\nprint(agora.strftime(\"%d/%m/%Y\"))","O timedelta soma ou subtrai tempo. O strftime formata a data, onde d é dia, m é mês e Y é ano com quatro dígitos."],
+["h","random","O módulo random sorteia."],
+["code","import random\nrandom.choice([\"a\", \"b\"])\nrandom.randint(1, 6)\nrandom.shuffle(lista)","O choice escolhe um item, o randint sorteia um inteiro e o shuffle embaralha uma lista."],
+["h","math e collections","O math traz raiz quadrada, seno, pi e outros. Os f-strings aceitam formatação, como dois pontos ponto dois f, para duas casas decimais."]
+]);
+AU("u28","Python no mundo real",[
+["h","Pacotes e pip","Além da biblioteca padrão, existem centenas de milhares de pacotes feitos por outras pessoas. O pip instala."],
+["code","pip install requests","Esse comando, no terminal, baixa e instala o pacote requests."],
+["h","Ambientes virtuais","Cada projeto deve ter o seu ambiente isolado, com as próprias versões dos pacotes. Assim um projeto não quebra o outro."],
+["clr","Ferramentas famosas."],
+["b","numpy e pandas","Cálculo e tabelas de dados."],
+["b","Flask e Django","Sites e sistemas web."],
+["b","requests","Conversar com APIs."],
+["b","matplotlib","Gráficos."],
+["h","Git e portfólio","Guarde seus projetos no GitHub. Um perfil com projetos reais, bem explicados, vale mais para um recrutador do que um certificado."]
+]);
+AU("u29","match/case: escolher caminhos",[
+["h","Um if turbinado","O match compara um valor com vários padrões, e executa o primeiro que combinar."],
+["code","match comando:\n    case \"sair\":\n        print(\"tchau\")\n    case \"ajuda\":\n        print(\"opções\")\n    case _:\n        print(\"não entendi\")","O sublinhado sozinho é o coringa: cobre tudo que sobrou, como o else."],
+["h","Padrões de estrutura","O match também olha dentro de listas e dicionários."],
+["code","match ponto:\n    case (0, 0): print(\"origem\")\n    case (x, 0): print(\"no eixo x\")","Aqui o x captura o valor do primeiro item."],
+["note","A ordem importa","O Python testa de cima para baixo, e para no primeiro que combinar. Coloque os casos mais específicos primeiro."]
+]);
+AU("u30","Enum: opções com nome",[
+["h","Por que Enum","Quando um valor só pode ser uma entre poucas opções, como o estado de um pedido, o Enum dá nome a cada uma. Evita erros de digitação e deixa o código legível."],
+["code","from enum import Enum\nclass Cor(Enum):\n    VERMELHO = 1\n    VERDE = 2","Cada opção tem um nome e um valor."],
+["code","Cor.VERDE.name\nCor(2)\nlist(Cor)","O name dá o nome, chamar a classe com o valor devolve o membro, e list mostra todos."],
+["note","auto e IntEnum","O auto numera sozinho. O IntEnum permite comparar com números."]
+]);
+AU("u31","Armadilhas clássicas do Python",[
+["h","is ou ==","O == compara se os valores são iguais. O is compara se são exatamente o mesmo objeto. Para comparar valores, use sempre ==."],
+["h","Duas variáveis, um objeto","Quando você faz b igual a a, com listas, não há cópia: as duas apontam para a mesma lista."],
+["code","import copy\nb = a.copy()\nc = copy.deepcopy(a)","A cópia rasa, copy, copia só a camada de fora. A cópia profunda, deepcopy, copia tudo, inclusive o que está dentro."],
+["clr","Valor padrão mutável."],
+["code","def add(x, lista=[]):\n    lista.append(x)\n    return lista","Esse é um clássico. A lista padrão é criada uma só vez, e fica sendo reaproveitada em todas as chamadas. O jeito certo é usar None como padrão e criar a lista dentro da função."],
+["code","grade = [[0] * 3] * 3","Aqui as três linhas são a mesma lista. Mudar uma muda todas. Use uma comprehension para criar linhas independentes."]
+]);
+
+AU("u32","Textos a fundo",[
+["h","Formatação","Dentro das chaves de uma f-string, depois de dois pontos, você controla a aparência."],
+["code","preco = 3.14159\nprint(f\"{preco:.2f}\")\nprint(f\"{42:05d}\")\nprint(f\"{'oi':>6}\")","Ponto dois f dá duas casas decimais. Zero cinco d completa com zeros à esquerda. O sinal de maior alinha à direita."],
+["h","Métodos úteis","O title põe cada palavra com inicial maiúscula. O zfill completa com zeros. O partition divide em três partes, em volta de um separador."],
+["h","Letras são números","Cada caractere tem um código. O ord devolve o número da letra, e o chr faz o caminho inverso."],
+["code","ord(\"A\")\nchr(66)\n\"Python\"[::-1]","A é sessenta e cinco. E o fatiamento com menos um inverte o texto."]
+]);
+AU("u33","Números de verdade",[
+["h","Inteiros e floats","O int do Python não tem limite de tamanho. Já o float é uma aproximação, e por isso zero vírgula um mais zero vírgula dois não dá exatamente zero vírgula três."],
+["code","from decimal import Decimal\nDecimal(\"0.1\") + Decimal(\"0.2\")\nfrom fractions import Fraction\nFraction(1, 3) + Fraction(1, 6)","Para dinheiro, use Decimal. Para frações exatas, use Fraction."],
+["h","Bases e bits","O bin, o hex e o oct mostram um número em binário, hexadecimal e octal. Os operadores de bits mexem direto nos zeros e uns."]
+]);
+AU("u34","Contextos e exceções avançadas",[
+["h","with","O with garante que algo seja fechado ou liberado no final, mesmo se acontecer um erro. É o que usamos com arquivos."],
+["code","from contextlib import contextmanager\n\n@contextmanager\ndef medir():\n    print(\"começou\")\n    yield\n    print(\"terminou\")","Com o contextmanager, você cria o seu próprio with usando um gerador. O que vem antes do yield é a preparação, e depois é a limpeza."],
+["h","finally e raise from","O finally roda sempre, dando erro ou não. E o raise from encadeia um erro novo ao que o causou, mantendo a história completa."]
+]);
+AU("u35","Módulos, pacotes e scripts",[
+["h","Importar","Há várias formas: import módulo, from módulo import nome, e import módulo as apelido."],
+["code","if __name__ == \"__main__\":\n    main()","Esse bloco roda só quando o arquivo é executado direto, e não quando ele é importado por outro. Assim o mesmo arquivo serve como programa e como biblioteca."],
+["h","Pacotes","Um pacote é uma pasta com módulos. O requirements ponto txt lista as bibliotecas que o projeto precisa."]
+]);
+AU("u36","Caça-bugs: depurar como profissional",[
+["h","Leia o traceback de baixo para cima","A última linha diz o que aconteceu. As de cima mostram o caminho até lá. O arquivo e a linha mais próxima do fim costumam ser o ponto do problema."],
+["h","Depurar com print","Coloque prints para ver o valor das variáveis. Com f de x igual, o Python mostra o nome e o valor juntos."],
+["code","print(f\"{x=}\")\nassert x > 0, \"x deveria ser positivo\"","O assert com mensagem para o programa assim que algo foge do esperado."],
+["h","Bugs mais comuns","Erro de índice por esquecer que começa em zero, trocar o igual pelo igual igual, esquecer de converter o input, e mudar uma lista enquanto percorre."]
+]);
+AU("u37","Dados em tabelas: SQL na mão",[
+["h","Tabela é lista de dicionários","Cada linha é um dicionário, e a tabela é uma lista deles."],
+["b","ORDER BY","Ordenar com sorted e key."],
+["b","GROUP BY","Agrupar com um dicionário, somando ou contando por chave."],
+["b","JOIN","Juntar duas tabelas olhando um campo em comum, como o id."],
+["code","vendas = [{\"produto\": \"a\", \"valor\": 10}, {\"produto\": \"a\", \"valor\": 5}]\ntotais = {}\nfor v in vendas:\n    totais[v[\"produto\"]] = totais.get(v[\"produto\"], 0) + v[\"valor\"]","Isso é um group by feito na mão. Somamos o valor por produto. O resultado do produto a é quinze."]
+]);
+AU("u38","Web e APIs: conversando com o mundo",[
+["h","HTTP","Quando você abre um site, seu navegador faz um pedido, e o servidor devolve uma resposta. O método GET pede dados. O POST envia dados."],
+["h","JSON","As APIs conversam em JSON, que você converte para dicionários."],
+["code","import requests\nr = requests.get(\"https://api.exemplo.com/itens\", timeout=10)\ndados = r.json()","Sempre use timeout, para não ficar esperando para sempre. E verifique o código de status: duzentos significa sucesso."],
+["note","Paginação","Muitas APIs entregam os resultados em páginas. Você precisa pedir a próxima até acabar."]
+]);
+AU("u39","Várias coisas ao mesmo tempo",[
+["h","Concorrência","Threads são para esperar coisas lentas, como rede e arquivos. Processos usam vários núcleos do processador para contas pesadas. O async também é para esperas, mas com um controle mais leve."],
+["h","Fila e produtor e consumidor","Um lado coloca tarefas numa fila, e o outro retira e processa. É um padrão muito usado para dividir trabalho."],
+["note","Cuidado","Várias threads mexendo no mesmo dado podem se atrapalhar. Use travas, ou filas, que já são seguras."]
+]);
+AU("u40","Padrões de projeto",[
+["h","Soluções conhecidas","Padrões de projeto são soluções reaproveitáveis para problemas que se repetem."],
+["b","Strategy","Passar o comportamento como argumento, geralmente uma função."],
+["b","Registry e Factory","Guardar classes em um dicionário, e criar objetos pelo nome."],
+["b","Observer","Avisar uma lista de interessados quando algo acontece."],
+["code","acoes = {\"soma\": lambda a, b: a + b, \"mult\": lambda a, b: a * b}\nprint(acoes[\"soma\"](2, 3))","Isso é um strategy e um registry juntos: escolhemos o comportamento pelo nome."]
+]);
+AU("u41","Eficiência na prática",[
+["h","Escolha a estrutura certa","Procurar um item em uma lista percorre tudo. Em um conjunto ou dicionário, é quase instantâneo."],
+["h","Gerar sob demanda","Prefira geradores quando não precisar de todos os dados na memória. E para juntar muitos textos, use join, e não soma de textos num laço."],
+["code","from functools import lru_cache\n\n@lru_cache\ndef fib(n):\n    return n if n < 2 else fib(n-1) + fib(n-2)","O lru_cache guarda os resultados, e o fibonacci passa de lentíssimo para instantâneo."],
+["note","Meça antes de otimizar","Use o módulo timeit para medir. Muitas vezes o gargalo não está onde você imagina."]
+]);
+AU("u42","Mapa: para onde o Python leva",[
+["h","Escolha um caminho","Python é a base. As bibliotecas são os caminhos. Dados e ciência usam numpy, pandas e matplotlib. Web usa Flask e FastAPI. Automação usa requests e scripts."],
+["note","Como escolher","Escolha pelo projeto que você quer fazer, e não pela moda. Aprender fazendo é o que fixa."]
+]);
+AU("u43","numpy: contas com muitos números",[
+["h","O array","O array do numpy é uma lista feita para matemática. A conta vale para todos os elementos de uma vez, sem laço."],
+["code","import numpy as np\na = np.array([1, 2, 3])\nprint(a * 2)\nprint(a[a > 1])","Multiplicar o array por dois dobra cada item. E o filtro com condição é uma máscara: pega só quem passou."]
+]);
+AU("u44","pandas: tabelas de dados",[
+["h","DataFrame","O DataFrame é uma planilha dentro do Python. Cada coluna tem um nome."],
+["code","import pandas as pd\ndf = pd.read_csv(\"vendas.csv\")\ndf[df[\"valor\"] > 10]\ndf.groupby(\"produto\")[\"valor\"].sum()","Lemos o arquivo, filtramos as linhas, e somamos por produto. É o group by do SQL em uma linha."]
+]);
+AU("u45","matplotlib: gráficos",[
+["h","Do número ao desenho","O matplotlib transforma listas em gráficos."],
+["code","import matplotlib.pyplot as plt\nplt.plot([1, 2, 3], [2, 4, 9])\nplt.show()","Linha serve para evolução no tempo. Barras para comparar categorias. Dispersão para ver relação entre dois números."],
+["note","Escolher bem","O gráfico certo mostra a resposta de relance. O errado confunde."]
+]);
+AU("u46","requests e APIs na prática",[
+["h","Pedir dados a outro programa","O requests faz o pedido, e o json devolve os dados prontos para usar."],
+["b","Timeout","Sempre defina."],
+["b","Status","Confira se foi sucesso."],
+["b","Chave de API","Nunca coloque no código. Guarde em variável de ambiente."],
+["b","Limites","Respeite o limite de pedidos por minuto."]
+]);
+AU("u47","Flask e FastAPI: seu código vira site",[
+["h","Rota","Uma rota é um endereço que roda uma função."],
+["code","from flask import Flask\napp = Flask(__name__)\n\n@app.route(\"/oi\")\ndef oi():\n    return {\"msg\": \"olá\"}","O decorador liga o endereço barra oi à função. O dicionário devolvido vira JSON. Seu código agora responde a pedidos de outros programas."]
+]);
+AU("u48","Git e GitHub: histórico do código",[
+["h","Commits","Um commit é uma foto do projeto naquele momento. Dá para voltar a qualquer foto antiga."],
+["code","git init\ngit add .\ngit commit -m \"primeira versão\"","O add escolhe o que entra na foto, e o commit tira a foto, com uma mensagem."],
+["h","Branches","Uma branch é uma linha de trabalho paralela, para testar uma ideia sem estragar o principal. Depois você junta de volta. Boas práticas: commits pequenos e mensagens claras."]
+]);
+AU("u49","pytest: testes automáticos",[
+["h","Teste que roda sozinho","Um teste é um assert dentro de uma função cujo nome começa com test."],
+["code","def test_soma():\n    assert soma(2, 3) == 5","Rodar pytest procura todos os testes e mostra quais passaram. Teste também o erro: o pytest raises confere se a exceção certa aparece."]
+]);
+AU("u50","venv e pip: ambientes e pacotes",[
+["h","Um ambiente por projeto","O venv cria uma pasta com o Python e os pacotes só daquele projeto."],
+["code","python -m venv .venv\npip install requests\npip freeze > requirements.txt","Depois de ativar, o pip instala só ali. O freeze lista as versões, e quem pegar o projeto reproduz o mesmo ambiente."],
+["note","Por que isolar","Dois projetos podem precisar de versões diferentes do mesmo pacote. Isolados, não brigam."]
+]);
+AU("u51","Threads, asyncio e sqlite3",[
+["h","Ao mesmo tempo","Threads e asyncio servem para não ficar parado esperando. Enquanto uma tarefa espera a rede, outra trabalha."],
+["h","sqlite3","O sqlite3 é um banco de dados guardado em um arquivo só, já incluído no Python."],
+["code","import sqlite3\ncon = sqlite3.connect(\"app.db\")\ncon.execute(\"create table if not exists t(x)\")\ncon.execute(\"insert into t values (?)\", (5,))\ncon.commit()","Use sempre o ponto de interrogação para passar valores. Isso evita um ataque chamado injeção de SQL."]
+]);
+
+/* extras de lousa Python u1-u17 */
+var Q=function(q,o,r,e){return ["quiz",q,o,r,e,"Teste. "+q]};
+AX("u1",[["figa",[["person","Você"],["file","Código"],["pc","Computador"]],"Você escreve o código, e o computador obedece, na ordem, sem adivinhar nada."],
+["code","print(\"Oi!\")\nprint(\"Eu sou o Junior\")","Dois comandos, duas linhas na tela, na ordem em que foram escritos."],
+Q("O que o print faz?",["Mostra algo na tela","Apaga a tela","Soma números"],0,"Print significa imprimir: escreve na tela o que está entre parênteses.")],2);
+AX("u2",[["fig",[["folder","idade = 20","número"],["folder","nome = \"Ana\"","texto"],["folder","ok = True","verdadeiro/falso"]],"Uma variável é uma caixinha com nome. Dentro dela cabe um número, um texto, ou verdadeiro e falso."],
+["code","preco = 10\npreco = preco + 5\nprint(preco)","A variável pode mudar. Começa valendo dez, depois recebe ela mesma mais cinco, e vira quinze."],
+Q("Depois de x = 3 e x = x + 1, quanto vale x?",["4","3","31"],0,"Primeiro lê o x atual, três, soma um, e guarda de volta: quatro.")],2);
+AX("u3",[["tbl",[["Símbolo","Faz"],["+","soma"],["-","subtrai"],["*","multiplica"],["/","divide"],["**","potência"],["%","resto"]],"Os operadores principais: mais, menos, asterisco para multiplicar, barra para dividir, dois asteriscos para potência, e porcentagem para o resto."],
+["ex","7 % 2 dá 1. É o resto da divisão. Serve para saber se um número é par: se n % 2 for zero, é par.","Exemplo do resto. Sete dividido por dois dá três, e sobra um. Por isso sete porcentagem dois é um. Serve para ver se um número é par."],
+Q("Quanto é 2 ** 3?",["8","6","5"],0,"Dois elevado a três: dois vezes dois vezes dois, igual a oito.")],2);
+AX("u4",[["figa",[["keyboard","Usuário digita"],["gear","input()"],["file","Variável"]],"O input para o programa, espera o usuário digitar, e guarda a resposta em uma variável."],
+["code","nome = input(\"Seu nome? \")\nprint(\"Oi,\", nome)","O programa pergunta o nome, espera, e depois cumprimenta."],
+["note","input sempre devolve texto","Se o usuário digitar 5, vem o texto cinco, não o número. Para fazer conta, converta com int."],
+Q("Como transformar o texto '5' em número?",["int(\"5\")","text(5)","num5"],0,"A função int converte texto em número inteiro.")]);
+AX("u5",[["flow",["Pergunta (if)","Sim: faz isto","Não: faz aquilo (else)"],"O if é uma bifurcação. Pergunta, e segue um caminho se sim e outro se não."],
+["code","idade = 17\nif idade >= 18:\n    print(\"Pode\")\nelif idade >= 16:\n    print(\"Pode votar\")\nelse:\n    print(\"Não pode\")","O elif é um segundo teste. Com idade dezessete, o primeiro falha, o segundo passa, e aparece: pode votar."],
+Q("Qual símbolo compara igualdade?",["==","=","=>"],0,"Um igual guarda valor. Dois iguais comparam.")],2);
+AX("u6",[["flow",["Começa","Repete o bloco","Fim"],"O laço repete um bloco. Em vez de escrever o mesmo comando dez vezes, escreve uma e manda repetir."],
+["code","for i in range(3):\n    print(\"volta\", i)","Três voltas, com i valendo zero, um e dois. Repare que a contagem começa no zero."],
+["ex","While repete enquanto uma condição for verdadeira. Cuidado: se a condição nunca ficar falsa, o laço nunca para. É o laço infinito.","O while repete enquanto a condição for verdadeira. Cuidado: se ela nunca ficar falsa, o laço nunca para. É o laço infinito."],
+Q("range(3) gera quais números?",["0, 1, 2","1, 2, 3","0, 1, 2, 3"],0,"Começa em zero e para antes do três.")],2);
+AX("u7",[["fig",[["folder","[0] maçã"],["folder","[1] uva"],["folder","[2] pera"]],"A lista é uma fileira de caixinhas numeradas. A primeira é a zero."],
+["code","frutas = [\"maçã\", \"uva\"]\nfrutas.append(\"pera\")\nprint(frutas[2])\nprint(len(frutas))","Append coloca um item no final. O número entre colchetes pega pela posição, então o dois é a pera. E len diz que são três itens."],
+Q("Qual é frutas[0]?",["O primeiro item","O último","Erro"],0,"A contagem começa do zero.")],2);
+AX("u8",[["code","t = \"Python\"\nprint(t[0])\nprint(t[1:4])\nprint(t.upper())\nprint(t.replace(\"P\",\"J\"))","Texto também tem posições. T de zero é P. Fatiar de um a quatro dá yth. Upper deixa maiúsculo, e replace troca letras: vira Jython."],
+["ex","f-string: nome = \"Ana\"; print(f\"Oi, {nome}!\"). O f antes das aspas deixa colocar variáveis dentro, entre chaves.","A f-string é a forma moderna de montar frases. Coloca-se a letra f antes das aspas e as variáveis entre chaves."],
+Q("O que faz \"abc\".upper()?",["Devolve \"ABC\"","Apaga","Conta letras"],0,"Upper converte para maiúsculas.")],2);
+AX("u9",[["fig",[["folder","\"nome\"","\"Ana\""],["folder","\"idade\"","20"],["folder","\"cidade\"","\"Suzano\""]],"O dicionário tem chaves e valores. Em vez de posição, você busca pelo nome da chave."],
+["code","aluno = {\"nome\": \"Ana\", \"idade\": 20}\nprint(aluno[\"nome\"])\naluno[\"idade\"] = 21","Pega o nome pela chave, e atualiza a idade com uma simples atribuição."],
+Q("Como pegar a idade em aluno?",["aluno[\"idade\"]","aluno.1","aluno(idade)"],0,"Colchetes com a chave entre aspas.")],2);
+AX("u10",[["figa",[["gear","entrada"],["gear","def função"],["check","return"]],"Uma função recebe entradas, faz algo, e devolve um resultado com return."],
+["code","def dobro(n):\n    return n * 2\n\nprint(dobro(5))","Define uma vez e usa quantas vezes quiser. Chamada com cinco, devolve dez."],
+Q("Para que serve o return?",["Devolver o resultado","Repetir","Apagar"],0,"Sem return, a função devolve None, ou nada.")],2);
+AX("u11",[["flow",["try: tenta","erro? vai pro except","finally: sempre"],"O try tenta fazer algo perigoso. Se der erro, em vez de quebrar, cai no except."],
+["code","try:\n    n = int(input())\nexcept ValueError:\n    print(\"Digite um número!\")","Se o usuário digitar letras, em vez de o programa travar, ele avisa com educação."],
+Q("O que o except faz?",["Trata o erro","Cria erro","Repete"],0,"Ele captura o erro e deixa o programa continuar.")],2);
+AX("u12",[["fig",[["folder","class Cão","o molde"],["person","rex","objeto"],["person","mel","objeto"]],"A classe é o molde. Cada objeto criado a partir dela tem seus próprios dados."],
+["code","class Cao:\n    def __init__(self, nome):\n        self.nome = nome\n    def latir(self):\n        print(self.nome, \"late\")\n\nrex = Cao(\"Rex\")\nrex.latir()","O init monta o objeto, o self é o próprio objeto, e latir é um método."],
+Q("O que é o self?",["O próprio objeto","Uma biblioteca","Um erro"],0,"Self referencia o objeto que está executando o método.")],2);
+AX("u13",[["code","import random\nimport math\nprint(random.randint(1, 6))\nprint(math.sqrt(16))","Import traz ferramentas prontas. Aqui, um dado de um a seis e a raiz quadrada de dezesseis, que dá quatro."],
+Q("Para que serve import?",["Usar código pronto","Apagar arquivo","Criar variável"],0,"Ele traz módulos da biblioteca padrão ou de terceiros.")],2);
+AX("u14",[["cmp",[["Laço comum",["4 linhas","cria lista vazia, for, append"]],["Comprehension",["1 linha","[n*2 for n in nums]"]]],"A comprehension faz em uma linha o que o laço faria em quatro."],
+["code","nums = [1, 2, 3, 4]\npares = [n for n in nums if n % 2 == 0]\nprint(pares)","Pega cada n da lista, só se for par, e monta uma nova lista com dois e quatro."],
+Q("[x*x for x in [1,2,3]] dá?",["[1, 4, 9]","[2, 4, 6]","[1, 2, 3]"],0,"Cada número elevado ao quadrado.")],2);
+AX("u15",[["cmp",[["Tupla",["(1, 2)","não muda"]],["Conjunto",["{1, 2}","sem repetidos"]]],"A tupla é uma lista que não muda. O conjunto não aceita repetidos."],
+["code","a, b = 1, 2\na, b = b, a\nprint(a, b)\nprint(set([1,1,2,2]))","Desempacotar permite trocar duas variáveis em uma linha. E o set remove os repetidos: sobra só um e dois."],
+Q("set([1,1,2]) fica?",["{1, 2}","[1, 1, 2]","{1,1,2}"],0,"Conjuntos descartam repetições.")],2);
+AX("u16",[["code","def oi(nome=\"mundo\", *args, **kw):\n    print(\"oi\", nome)\n\noi()\noi(\"Ana\")","Parâmetro padrão: se não passar nada, usa mundo. Com Ana, usa Ana. O asterisco aceita mais valores soltos."],
+Q("def f(x=2) e chamo f(). Qual x?",["2","Erro","Nenhum"],0,"O valor padrão é usado quando você não informa.")],2);
+AX("u17",[["code","nums = [3, 1, 2]\nprint(sorted(nums, key=lambda n: -n))\nprint(list(map(lambda n: n*2, nums)))","Lambda é uma função pequena sem nome. Aqui ordena do maior para o menor, e o map aplica a todos, dobrando."],
+Q("O que o map faz?",["Aplica uma função a cada item","Remove itens","Soma tudo"],0,"Map transforma cada elemento usando a função.")],2);
+
+/* extras de lousa Python u18-u51 */
+var Q=function(q,o,r,e){return ["quiz",q,o,r,e,"Teste. "+q]};
+function FX(id,fig,narr,code,cn,q,o,r,e){AX(id,[["fig",fig,narr]],2);AX(id,[["code",code,cn],Q(q,o,r,e)])}
+FX("u18",[["gear","fatorial(3)"],["gear","fatorial(2)"],["gear","fatorial(1)"]],"Recursão é uma função que chama a si mesma, cada vez com um problema menor, até chegar no caso mais simples.","def fat(n):\n    if n <= 1:\n        return 1\n    return n * fat(n-1)","Sem o caso base, o n menor ou igual a um, ela chamaria para sempre. Fatorial de três dá seis.","Qual parte evita recursão infinita?",["Caso base","O return","O def"],0,"O caso base é a condição de parada.");
+FX("u19",[["file","iterador","entrega um por vez"],["gear","gerador","yield"],["check","next()","pede o próximo"]],"Um gerador entrega um valor por vez, sob demanda, sem guardar tudo na memória.","def contar(n):\n    for i in range(n):\n        yield i\n\nfor x in contar(3):\n    print(x)","O yield pausa a função e devolve um valor. Na próxima volta, ela continua de onde parou.","O que o yield faz?",["Entrega um valor e pausa","Encerra o programa","Cria classe"],0,"Ele devolve o valor e guarda o estado da função.");
+FX("u20",[["gear","decorador"],["gear","função"],["star","função melhorada"]],"Um decorador embrulha uma função, para adicionar algo antes ou depois, sem mexer no código dela.","def log(f):\n    def w(*a):\n        print(\"chamando\")\n        return f(*a)\n    return w\n\n@log\ndef oi():\n    print(\"oi\")","A arroba aplica o decorador. Toda vez que oi for chamada, primeiro aparece chamando.","O que é um closure?",["Função que lembra variáveis de fora","Um erro","Um laço"],0,"A função interna guarda o ambiente onde nasceu.");
+FX("u21",[["file","arquivo.json"],["gear","json.load"],["folder","dicionário"]],"JSON é um texto estruturado que parece um dicionário. O json load transforma o texto em dicionário, e o dump faz o caminho inverso.","import json\nwith open(\"d.json\") as f:\n    d = json.load(f)","O with abre e fecha o arquivo sozinho, mesmo se der erro.","Qual modo abre um arquivo para escrever?",["\"w\"","\"r\"","\"x\""],0,"W é write. R é read, só leitura.");
+FX("u22",[["mag","padrão"],["file","texto"],["check","achados"]],"Regex é uma linguagem de padrões. Você descreve o formato do que procura, e ela acha no texto.","import re\nprint(re.findall(r\"\\d+\", \"tenho 2 gatos e 15 peixes\"))","O padrão barra d mais significa um ou mais dígitos. Acha dois e quinze.","O que \\d casa?",["Um dígito","Uma letra","Um espaço"],0,"Barra d é qualquer dígito de zero a nove.");
+FX("u23",[["folder","Animal"],["person","Cão"],["person","Gato"]],"Herança: a classe filha herda tudo da mãe, e acrescenta ou muda o que for diferente.","class Animal:\n    def som(self): return \"...\"\nclass Cao(Animal):\n    def som(self): return \"au\"","Cão herda de Animal, mas redefine o som. Isso é polimorfismo: o mesmo nome, comportamentos diferentes.","Como Cao herda de Animal?",["class Cao(Animal)","Cao -> Animal","extends Animal"],0,"A classe mãe vai entre parênteses.");
+FX("u24",[["folder","Pilha","último entra, primeiro sai"],["folder","Fila","primeiro entra, primeiro sai"],["folder","Dicionário","busca rápida"]],"Escolher a estrutura certa muda tudo: pilha para desfazer, fila para atendimento, dicionário para busca rápida.","fila = []\nfila.append(\"A\")\nfila.append(\"B\")\nprint(fila.pop(0))","Entra A, entra B, e sai o A: primeiro que entrou.","Qual estrutura busca por chave mais rápido?",["Dicionário","Lista","Tupla"],0,"Dicionários usam hash e acham a chave quase instantaneamente.");
+FX("u25",[["clock","O(1)","constante"],["clock","O(n)","linear"],["clock","O(n²)","quadrático"]],"A notação O mostra como o tempo cresce com os dados. Constante não cresce, linear cresce junto, e quadrático explode.","print(5 in [1,2,3])\nprint(5 in {1,2,3})","Procurar em lista é linear. Em conjunto é quase constante. Com milhões de itens, a diferença é enorme.","Qual cresce mais rápido?",["O(n²)","O(n)","O(1)"],0,"Quadrático piora muito com dados maiores.");
+FX("u26",[["check","test_soma"],["gear","assert"],["star","código limpo"]],"Testes automáticos garantem que o código continua certo depois de cada mudança. Nomes claros e funções pequenas fazem o resto.","def soma(a: int, b: int) -> int:\n    return a + b\n\nassert soma(1, 2) == 3","As dicas de tipo após os dois pontos ajudam a ler. E o assert falha se algo estiver errado.","Para que servem os testes?",["Detectar quebras ao mudar código","Deixar mais lento","Esconder erros"],0,"Eles avisam quando você estragou algo que funcionava.");
+FX("u27",[["gear","datetime"],["gear","random"],["gear","os"]],"A biblioteca padrão já traz muita coisa: datas, números aleatórios, arquivos do sistema, e muito mais.","from datetime import date\nprint(date.today().year)","Importa só o que precisa, e pega o ano de hoje.","Onde fica o datetime?",["Biblioteca padrão","Precisa instalar","Só no Windows"],0,"Já vem com o Python.");
+FX("u28",[["globe","site"],["file","automação"],["star","dados"]],"O Python é usado para sites, automação de tarefas chatas, análise de dados e inteligência artificial.","import os\nfor nome in os.listdir(\".\"):\n    print(nome)","Um exemplo de automação: lista todos os arquivos da pasta. Mudando poucas linhas, daria para renomear tudo.","Qual uso NÃO é comum no Python?",["Desenhar o processador","Análise de dados","Automação"],0,"Python é de alto nível. Projetar chips não é o seu uso.");
+FX("u29",[["flow",["comando","match","case certo"]],"O match case escolhe um caminho comparando o valor com vários padrões, como um if elif mais limpo."].slice(0,0).length?[]:[["gear","match"],["gear","case 1"],["gear","case _"]],"O match compara um valor com vários casos. O underline é o caso padrão, para tudo o mais.","cor = \"verde\"\nmatch cor:\n    case \"verde\":\n        print(\"siga\")\n    case _:\n        print(\"pare\")","Com verde, imprime siga. Qualquer outra cor cai no underline.","O que o case _ representa?",["Qualquer outro valor","Erro","Nada"],0,"É o coringa, como o else.");
+FX("u30",[["star","VERMELHO"],["star","VERDE"],["star","AZUL"]],"Enum dá nomes às opções, em vez de números soltos que ninguém entende.","from enum import Enum\nclass Cor(Enum):\n    VERMELHO = 1\n    VERDE = 2\nprint(Cor.VERDE.value)","Em vez de lembrar que dois é verde, você escreve Cor ponto verde.","Para que serve Enum?",["Opções com nome","Contar","Criar arquivos"],0,"Torna o código mais legível e seguro.");
+FX("u31",[["bug","Lista como padrão"],["bug","is vs =="],["bug","Mudar enquanto itera"]],"Algumas armadilhas pegam todo mundo: lista como parâmetro padrão, is no lugar de igual igual, e alterar a lista enquanto passa por ela.","def f(x, l=[]):\n    l.append(x)\n    return l\nprint(f(1))\nprint(f(2))","O resultado surpreende: na segunda chamada ainda tem o um. A lista padrão é criada uma vez só. Use None e crie dentro.","Por que não usar lista como padrão?",["Ela é compartilhada entre chamadas","É lenta","Dá erro de sintaxe"],0,"O padrão é criado uma única vez, e persiste.");
+FX("u32",[["file","\"ação\"","unicode"],["gear","encode"],["file","bytes"]],"Texto em Python é Unicode. Para guardar em arquivo ou enviar, precisa codificar em bytes, geralmente em utf-8.","s = \"ação\"\nb = s.encode(\"utf-8\")\nprint(len(s), len(b))","Quatro letras, mas seis bytes, porque o til e a cedilha ocupam mais.","Qual codificação usar quase sempre?",["utf-8","ascii","nenhuma"],0,"UTF-8 cobre todos os idiomas.");
+FX("u33",[["gear","0.1 + 0.2"],["bug","0.30000000000000004"],["check","Decimal"]],"Números decimais em computador são aproximados. Dinheiro precisa de Decimal para ficar exato.","from decimal import Decimal\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))","Com Decimal a conta dá exatamente zero vírgula três.","Para dinheiro, o melhor é usar?",["Decimal","float","texto"],0,"Float tem erro de arredondamento.");
+FX("u34",[["lock","with"],["bug","raise"],["gear","finally"]],"O with garante a limpeza, e o raise lança seu próprio erro quando algo não faz sentido.","def sacar(saldo, v):\n    if v > saldo:\n        raise ValueError(\"sem saldo\")\n    return saldo - v","Se tentar sacar mais do que tem, o programa lança um erro claro, em vez de seguir errado.","Para que serve raise?",["Lançar um erro","Repetir","Importar"],0,"Você mesmo sinaliza que algo está errado.");
+FX("u35",[["file","modulo.py"],["folder","pacote"],["gear","__main__"]],"Todo arquivo py é um módulo. Uma pasta de módulos vira um pacote. E o if name main separa o que roda direto do que só importa.","def oi():\n    print(\"oi\")\n\nif __name__ == \"__main__\":\n    oi()","O oi só roda se você executar o arquivo diretamente, e não quando outro arquivo importa.","O que o if __name__ == \"__main__\" faz?",["Roda só se executado direto","Apaga o arquivo","Importa tudo"],0,"Separa script de biblioteca.");
+FX("u36",[["bug","1. reproduzir"],["mag","2. investigar"],["check","3. corrigir"]],"Depurar é método: reproduzir o erro, investigar com prints ou depurador, e só então corrigir.","def media(l):\n    print(\"DEBUG:\", l)\n    return sum(l) / len(l)","Um print de depuração mostra o valor real. Muitas vezes o bug é um dado que você não esperava.","Qual o primeiro passo ao depurar?",["Reproduzir o erro","Reescrever tudo","Ignorar"],0,"Sem reproduzir, não dá para saber se corrigiu.");
+FX("u37",[["server","tabela"],["file","SELECT"],["check","linhas"]],"SQL conversa com bancos de dados. O SELECT pede linhas de uma tabela, com um filtro WHERE.","import sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"create table t(n int)\")\ncon.execute(\"insert into t values (5)\")\nprint(con.execute(\"select * from t\").fetchall())","Cria um banco na memória, uma tabela, insere o cinco, e consulta tudo.","Qual comando lê dados?",["SELECT","INSERT","DROP"],0,"Select consulta. Insert grava.");
+FX("u38",[["laptop","seu código"],["server","API"],["globe","dados"]],"Uma API é uma porta de um serviço. Seu código faz um pedido por HTTP e recebe dados, normalmente em JSON.","import json\ntexto = '{\"temp\": 25}'\nprint(json.loads(texto)[\"temp\"])","Aqui o texto simula a resposta de uma API. Lemos e pegamos a temperatura.","Qual o formato mais comum das respostas?",["JSON","MP3","EXE"],0,"JSON é leve e fácil de ler.");
+FX("u39",[["gear","thread"],["gear","processo"],["clock","async"]],"Para fazer várias coisas ao mesmo tempo existem threads, processos e async. Cada um serve para um tipo de tarefa.","import threading\nt = threading.Thread(target=print, args=(\"oi\",))\nt.start()\nt.join()","Cria uma thread, inicia, e espera ela terminar com join.","Async é bom para quê?",["Esperar rede e arquivos","Contas pesadas","Desenhar"],0,"Enquanto espera, o programa faz outras coisas.");
+FX("u40",[["gear","Singleton"],["gear","Factory"],["gear","Observer"]],"Padrões de projeto são soluções conhecidas para problemas que se repetem, como ter uma instância única, criar objetos, ou avisar interessados.","class Config:\n    _i = None\n    def __new__(c):\n        if c._i is None:\n            c._i = super().__new__(c)\n        return c._i","Esse é o singleton: criar duas vezes devolve sempre o mesmo objeto.","Singleton garante o quê?",["Uma única instância","Várias cópias","Nenhum objeto"],0,"É útil para configuração e conexões.");
+FX("u41",[["clock","medir"],["mag","achar o gargalo"],["check","melhorar"]],"Primeiro medir, depois otimizar. Otimizar sem medir é chute.","import time\nini = time.time()\nsum(range(10**6))\nprint(time.time() - ini)","Medimos quanto tempo a soma levou, antes de mudar qualquer coisa.","O que fazer antes de otimizar?",["Medir","Reescrever tudo","Nada"],0,"Medir mostra onde está o gargalo.");
+FX("u42",[["globe","Web"],["star","Dados"],["gear","Automação"]],"Python leva a muitos caminhos: web, dados e IA, automação, jogos. Escolha pelo que você mais gostar de construir.","print(\"Meu caminho:\", \"web\")","O próximo passo é escolher um projeto pequeno e fazer.","O melhor jeito de aprender agora?",["Fazer um projeto","Só ler","Decorar"],0,"Projetos fixam o que a leitura não fixa.");
+FX("u43",[["file","[1,2,3]"],["gear","* 2"],["check","[2,4,6]"]],"O numpy faz contas em todos os números de uma vez, sem laços.","import numpy as np\na = np.array([1,2,3])\nprint(a * 2)","Multiplica cada item por dois, em uma operação só: dois, quatro e seis.","O que numpy faz bem?",["Contas com muitos números","Sites","E-mail"],0,"Operações vetorizadas e rápidas.");
+FX("u44",[["file","tabela"],["gear","filtrar"],["star","resumir"]],"O pandas trabalha com tabelas: filtrar linhas, agrupar, resumir, como uma planilha programável.","import pandas as pd\ndf = pd.DataFrame({\"n\":[1,2,3]})\nprint(df[df.n > 1])","Filtra só as linhas em que n é maior que um.","O que é um DataFrame?",["Uma tabela","Um gráfico","Um laço"],0,"Linhas e colunas, como uma planilha.");
+FX("u45",[["file","dados"],["gear","plot"],["star","gráfico"]],"O matplotlib transforma números em gráficos: linhas, barras, pizza.","import matplotlib.pyplot as plt\nplt.plot([1,2,3],[2,4,9])\nplt.show()","Desenha uma linha pelos pontos. Show mostra na tela.","Qual comando mostra o gráfico?",["plt.show()","plt.go()","plt.print()"],0,"Show abre a janela do gráfico.");
+FX("u46",[["laptop","requests.get"],["server","servidor"],["file","resposta"]],"A biblioteca requests faz o pedido à API em uma linha, e devolve a resposta.","import requests\nr = requests.get(\"https://exemplo.com/api\")\nprint(r.status_code)","O status duzentos significa deu certo. Quatrocentos e quatro, não achou. Quinhentos, erro do servidor.","Status 200 significa?",["Deu certo","Não achou","Erro no servidor"],0,"200 é ok.");
+FX("u47",[["person","navegador"],["server","Flask"],["file","página"]],"Flask e FastAPI transformam funções em endereços de um site.","from flask import Flask\napp = Flask(__name__)\n@app.route(\"/\")\ndef home():\n    return \"Oi!\"","A rota barra mostra oi no navegador. Cada rota é uma função.","O que faz @app.route?",["Liga um endereço a uma função","Cria banco","Apaga rota"],0,"Define qual função responde a qual URL.");
+FX("u48",[["file","editar"],["gear","commit"],["cloud","push"]],"O Git guarda o histórico. Edita, faz commit, e envia ao GitHub com push.","# no terminal:\n# git add .\n# git commit -m \"feat\"\n# git push","Três comandos que você vai usar todo dia.","Qual comando envia ao GitHub?",["git push","git add","git log"],0,"Push envia seus commits.");
+FX("u49",[["check","test_"],["gear","pytest"],["star","verde"]],"O pytest acha funções que começam com test e roda todas, mostrando o que passou.","def soma(a, b):\n    return a + b\n\ndef test_soma():\n    assert soma(2, 3) == 5","Roda no terminal com a palavra pytest. Se o assert falhar, aparece em vermelho.","Como o pytest acha os testes?",["Funções que começam com test","Qualquer função","Só arquivos txt"],0,"Pelo prefixo test no nome.");
+FX("u50",[["folder","venv"],["gear","pip"],["file","requirements"]],"Cada projeto tem seu ambiente virtual, para os pacotes não se misturarem. O pip instala, e o requirements lista.","# terminal:\n# python -m venv .venv\n# pip install requests","Cria o ambiente e instala um pacote só nele.","Para que serve o venv?",["Isolar pacotes do projeto","Acelerar o PC","Apagar Python"],0,"Evita conflito de versões.");
+FX("u51",[["gear","threads"],["clock","asyncio"],["server","sqlite3"]],"Fechando: threads e asyncio para concorrência, e o sqlite3 para guardar dados em um arquivo, sem instalar servidor.","import asyncio\nasync def f():\n    await asyncio.sleep(0)\n    print(\"ok\")\nasyncio.run(f())","O await pausa sem travar o resto. Quando volta, imprime ok.","O sqlite3 precisa de servidor?",["Não, é um arquivo","Sim","Só no Linux"],0,"É um banco embutido no Python.");
+
+/* erros comuns e dicas, Python */
+function E1(id,wrong,right,narr){AX(id,[["cmp",[["Errado",wrong],["Certo",right]],narr]])}
+E1("u1",["print(\"Oi)","aspas abertas"],["print(\"Oi\")","aspas e parênteses fechados"],"Erro comum de iniciante: esquecer de fechar as aspas ou o parêntese. O Python avisa com um erro de sintaxe e mostra a linha.");
+E1("u2",["1nome = 5","começa com número"],["nome1 = 5","começa com letra"],"Nome de variável não pode começar com número, nem ter espaço. Use letras, números e underline.");
+E1("u3",["\"2\" + 3","texto mais número"],["int(\"2\") + 3","tudo número"],"Não dá para somar texto com número. Converta antes com int, e aí a conta funciona.");
+E1("u4",["idade = input()","fica texto"],["idade = int(input())","vira número"],"O input sempre devolve texto. Se for comparar ou calcular, converta com int.");
+E1("u5",["if x = 5:","um igual guarda"],["if x == 5:","dois iguais comparam"],"O erro mais clássico: usar um igual no lugar de dois. Um guarda valor, dois comparam.");
+E1("u6",["while True:\n  print(1)","nunca para"],["for i in range(3):","para sozinho"],"Laço infinito trava o programa. Sempre garanta que a condição do while vai ficar falsa um dia.");
+E1("u7",["f[3] numa lista de 3","fora da lista"],["f[2] é o último","começa do zero"],"Lista de três itens vai de zero a dois. Pedir a posição três dá IndexError.");
+E1("u8",["t[0] = \"J\"","texto não muda"],["t = \"J\" + t[1:]","cria outro texto"],"Texto é imutável: não dá para trocar uma letra no lugar. Crie um texto novo.");
+E1("u9",["d[\"nota\"] sem existir","KeyError"],["d.get(\"nota\")","devolve None"],"Pedir uma chave que não existe dá KeyError. O get devolve vazio em vez de quebrar.");
+E1("u10",["def f(): x = 1","sem return"],["def f(): return 1","devolve valor"],"Sem return a função devolve None. Se você quer usar o resultado, precisa devolver.");
+E1("u11",["except:","pega tudo, até bug"],["except ValueError:","só o erro esperado"],"Capture erros específicos. Um except vazio esconde bugs que você deveria ver.");
+E1("u12",["def latir():","sem self"],["def latir(self):","com self"],"Todo método de classe recebe o self como primeiro parâmetro. Sem ele, dá erro na chamada.");
+E1("u13",["import Random","maiúscula"],["import random","minúscula"],"Python diferencia maiúscula de minúscula. O módulo se chama random, tudo minúsculo.");
+E1("u14",["[print(x) for x in l]","usa só pelo efeito"],["for x in l: print(x)","laço simples"],"Comprehension é para construir listas. Se for só executar algo, use o laço normal.");
+E1("u15",["t = (1,2); t[0] = 9","tupla não muda"],["l = [1,2]; l[0] = 9","lista muda"],"A tupla é imutável. Se você precisa mudar, use lista.");
+E1("u16",["def f(x, y=1, z):","padrão antes do obrigatório"],["def f(x, z, y=1):","obrigatórios primeiro"],"Parâmetros com valor padrão vêm sempre depois dos obrigatórios.");
+E1("u17",["lambda x: print(x)","complicado"],["def mostrar(x): print(x)","claro"],"Lambda é para coisas pequenas. Se ficou complexo, escreva uma função normal.");
+E1("u18",["f(n)  sem caso base","infinito"],["if n <= 1: return 1","para na base"],"Sem caso base a recursão estoura a pilha. Sempre escreva a parada primeiro.");
+E1("u19",["list(gerador) de milhões","gasta memória"],["for x in gerador:","um por vez"],"Transformar um gerador em lista gasta a memória toda. Use o for e consuma aos poucos.");
+E1("u20",["esquecer return w","decorador quebra"],["return w","devolve a função embrulhada"],"Todo decorador precisa devolver a função nova. Sem isso, a função original some.");
+E1("u21",["open(\"a\")  sem fechar","vaza arquivo"],["with open(\"a\") as f:","fecha sozinho"],"Use sempre with para abrir arquivos. Ele fecha sozinho, mesmo se der erro no meio.");
+E1("u22",["re.match","só no começo"],["re.search","em qualquer lugar"],"O match só confere no início do texto. Para procurar no meio, use search.");
+E1("u23",["esquecer super().__init__()","pai não inicia"],["super().__init__(nome)","pai inicia"],"Na herança, chame o init da classe mãe, senão os atributos dela não existem.");
+E1("u24",["x in lista (milhões)","lento"],["x in conjunto","rápido"],"Procurar em lista grande é lento. Converta para conjunto se for procurar muitas vezes.");
+E1("u25",["laço dentro de laço sem necessidade","n ao quadrado"],["dicionário para buscar","quase constante"],"Dois laços aninhados custam n ao quadrado. Muitas vezes, um dicionário resolve em uma passada.");
+E1("u26",["x = 5 sem teste","quebra sem aviso"],["assert f(2) == 4","avisa se quebrar"],"Teste simples já evita muitos sustos quando você altera o código.");
+E1("u27",["from math import *","polui nomes"],["from math import sqrt","só o que usa"],"Importar tudo mistura nomes e confunde. Importe só o que precisa.");
+E1("u28",["escrever tudo num arquivo","difícil de manter"],["separar em funções e módulos","fácil de entender"],"Programa grande em um arquivo só vira bagunça. Separe por assunto.");
+E1("u29",["case sem coringa","pode não casar nada"],["case _:","pega o resto"],"Sempre coloque o coringa no final para o valor inesperado.");
+E1("u30",["COR = 1  solto","números mágicos"],["Cor.VERDE","nome claro"],"Números soltos no código ninguém entende depois. Enum dá nome a eles.");
+E1("u31",["is para comparar valores","pode falhar"],["== para comparar valores","correto"],"O is compara se é o mesmo objeto. Para valor, use dois iguais.");
+E1("u32",["abrir sem encoding","acentos quebram"],["open(f, encoding=\"utf-8\")","acentos ok"],"Sempre informe utf-8 ao abrir arquivos de texto em português, senão os acentos podem quebrar.");
+E1("u33",["0.1 + 0.2 == 0.3","False"],["round(0.1+0.2, 2) == 0.3","True"],"Float tem arredondamento. Compare com round, ou use Decimal para dinheiro.");
+E1("u34",["raise Exception()","vago"],["raise ValueError(\"sem saldo\")","claro"],"Quando lançar erro, use um tipo específico e uma mensagem que explique o que houve.");
+E1("u35",["importar circular","a importa b que importa a"],["mover o comum para outro módulo","sem ciclo"],"Dois módulos que se importam travam. Coloque o que é comum em um terceiro.");
+E1("u36",["mudar várias coisas","não sabe o que quebrou"],["mudar uma coisa e testar","acha a causa"],"Na depuração, mude uma coisa por vez, senão você não sabe qual mudança resolveu.");
+E1("u37",["f\"... {nome}\" no SQL","injeção de SQL"],["execute(sql, (nome,))","parâmetros seguros"],"Nunca monte SQL colando texto do usuário. Use parâmetros.");
+E1("u38",["sem tratar erro de rede","quebra se cair"],["try/except na requisição","trata a falha"],"Rede falha. Sempre trate a exceção e defina um timeout.");
+E1("u39",["duas threads mexendo na mesma variável","bagunça"],["usar Lock","uma por vez"],"Quando threads compartilham dados, proteja com Lock, senão os resultados saem errados.");
+E1("u40",["padrão em tudo","complica"],["só quando resolve problema real","simples"],"Padrões de projeto não são para enfeitar. Use só quando o problema aparece.");
+E1("u41",["otimizar no chute","perde tempo"],["medir e achar o gargalo","ganha tempo"],"Otimização prematura é perda de tempo. Meça, ache o ponto lento, e só então mexa.");
+E1("u42",["tentar aprender tudo","dispersa"],["escolher um caminho","aprofunda"],"Escolha um caminho, como web ou dados, e faça projetos nele.");
+E1("u43",["laço for em array","lento"],["a * 2 vetorizado","rápido"],"No numpy, evite laços. Operações no array inteiro são muito mais rápidas.");
+E1("u44",["df[\"a\"][0] = 5","pode não gravar"],["df.loc[0,\"a\"] = 5","grava certo"],"Para alterar valor no pandas, use loc. A indexação em cadeia pode não funcionar.");
+E1("u45",["gráfico sem título","ninguém entende"],["título e eixos","claro"],"Todo gráfico precisa de título e nome nos eixos, senão ninguém sabe o que está vendo.");
+E1("u46",["requests sem timeout","pode travar"],["requests.get(u, timeout=5)","falha rápido"],"Sempre defina um timeout, senão uma requisição pode ficar presa para sempre.");
+E1("u47",["senha no código","vaza no GitHub"],["variável de ambiente","segredo fora do código"],"Nunca coloque senha no código. Use variáveis de ambiente.");
+E1("u48",["git add . sem olhar","sobe lixo"],["git status antes","confere"],"Antes de commitar, rode git status para ver o que vai subir.");
+E1("u49",["teste que depende de outro","frágil"],["teste independente","confiável"],"Cada teste deve funcionar sozinho, em qualquer ordem.");
+E1("u50",["pip install no sistema","bagunça"],["venv do projeto","isolado"],"Instale pacotes dentro do ambiente virtual do projeto, não no Python do sistema.");
+E1("u51",["await sem async","erro"],["async def com await","correto"],"O await só funciona dentro de uma função async.");
+
 
 /* ===== Python do Junior — app ===== */
 (function(){
@@ -4798,7 +5685,7 @@ function hl(code){
 }
 /* ---------- estado ---------- */
 const KEY = 'pyjr_v2';
-let S = {hero:null, seen:{}, xp:0, done:{}, streak:0, lastDay:'', daily:{day:'', n:0}, badges:{}, drafts:{}, term:'', totalRuns:0, days:{}};
+let S = {hero:null, seen:{}, xp:0, done:{}, streak:0, lastDay:'', daily:{day:'', n:0}, badges:{}, drafts:{}, term:'', totalRuns:0, days:{}, aulas:{}};
 let memStore = null;
 function load(){ try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(S, JSON.parse(j)); } catch(e){ if (memStore) S = memStore; } }
 let CLOUD = {st:'off', ref:null, tm:null, at:0};
@@ -4955,7 +5842,7 @@ function topbar(){
   return '<div class="top"><div class="logo">🐍 <span>Python do <b>Junior</b></span></div><span class="chip av" title="Seu herói">' + avatar(26) + '</span><span class="chip gold" title="Sequência">🔥 ' + S.streak + '</span><span class="chip">⭐ ' + S.xp + '</span></div>';
 }
 function tabbar(){
-  const t = [['trail','🗺️','Mapa'],['hero','🧙','Herói'],['term','💻','Terminal'],['cola','📖','Cola'],['goals','🏅','Metas']];
+  const t = [['trail','🗺️','Mapa'],['hero','🧙','Herói'],['aulas','🎬','Aulas'],['term','💻','Terminal'],['cola','📖','Cola'],['goals','🏅','Metas']];
   const cur = view.name === 'unit' || view.name === 'step' ? 'trail' : view.name;
   tabsEl.innerHTML = '<div class="tabs-in">' + t.map(x => '<button class="tab' + (cur === x[0] ? ' on' : '') + '" data-t="' + x[0] + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>').join('') + '</div>';
   tabsEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => go({name: b.dataset.t})));
@@ -4964,8 +5851,39 @@ function tabbar(){
 function render(){
   if (!S.hero && view.name !== 'hero') view = {name:'hero'};
   tabbar();
-  ({trail: rTrail, unit: rUnit, step: rStep, term: rTerm, cola: rCola, goals: rGoals, hero: rHero})[view.name]();
+  ({trail: rTrail, aulas: rAulas, unit: rUnit, step: rStep, term: rTerm, cola: rCola, goals: rGoals, hero: rHero})[view.name]();
   root.querySelectorAll('.chip.av').forEach(b => b.addEventListener('click', () => go({name:'hero'})));
+}
+/* ---------- aba Aulas ---------- */
+const aulaMin = id => { const a = AULAS[id]; return a ? a.steps.reduce((t, st) => t + String(st[st.length - 1]).split(/\s+/).length, 0) / 140 : 0; };
+function buildVideos(){
+  const vs = [];
+  REGIONS.forEach(r => {
+    const us = UNITS.filter(u => u.r === r.id && AULAS[u.id]); let cur = null, n = 0;
+    us.forEach(u => { const m = aulaMin(u.id); if (!cur || (cur.min + m > 15 && cur.min >= 8)){ n++; cur = {id:r.id + '_' + n, r, n, ids:[], min:0}; vs.push(cur); } cur.ids.push(u.id); cur.min += m; });
+  });
+  const cnt = {}; vs.forEach(v => cnt[v.r.id] = (cnt[v.r.id] || 0) + 1);
+  vs.forEach(v => { v.total = cnt[v.r.id]; v.title = v.r.name + (v.total > 1 ? ' · Parte ' + v.n + '/' + v.total : ''); });
+  return vs;
+}
+function videoAula(v){
+  const steps = [];
+  v.ids.forEach((id, i) => { const a = AULAS[id];
+    if (i) steps.push(['clr', 'Próximo assunto.']);
+    steps.push(['h', (i + 1) + '/' + v.ids.length + ' · ' + a.title, 'Assunto ' + (i + 1) + ' de ' + v.ids.length + ': ' + a.title + '.']);
+    a.steps.forEach(st => steps.push(st)); });
+  return {title:v.title, steps};
+}
+function rAulas(){
+  const vs = buildVideos(), tot = vs.reduce((t, v) => t + v.min, 0), seen = vs.filter(v => v.ids.every(id => S.aulas && S.aulas[id])).length;
+  let h = topbar() + '<div class="card"><div style="font-weight:900;font-size:1.15rem">🎬 Vídeo-aulas</div><div class="sub">Aulas na lousa, com narração e desenhos. ' + vs.length + ' vídeos · cerca de ' + Math.round(tot) + ' min no total · ' + seen + ' assistidos. Toque em um vídeo e deixe passar: ele segue sozinho. Dá para pausar, voltar e acelerar.</div></div>';
+  REGIONS.forEach(r => { const rv = vs.filter(v => v.r.id === r.id); if (!rv.length) return;
+    h += '<h3 style="margin:16px 0 6px">' + r.icon + ' ' + esc(r.name) + '</h3>';
+    rv.forEach(v => { const ok = v.ids.every(id => S.aulas && S.aulas[id]);
+      h += '<button type="button" class="card" data-v="' + v.id + '" style="width:100%;text-align:left;margin-bottom:8px;border-left:5px solid ' + r.color + '"><div style="font-weight:900">' + (ok ? '✅ ' : '▶️ ') + esc(v.title) + '</div><div class="sub">' + Math.round(v.min) + ' min · ' + v.ids.length + ' assuntos</div><div class="sub" style="margin-top:4px">' + v.ids.map(id => esc(AULAS[id].title)).join(' · ') + '</div></button>'; }); });
+  root.innerHTML = h;
+  root.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { const v = buildVideos().find(x => x.id === b.dataset.v); if (!v) return;
+    Lousa.play(videoAula(v), {accent:v.r.color, onDone:() => { S.aulas = S.aulas || {}; let g = 0; v.ids.forEach(id => { if (!S.aulas[id]){ S.aulas[id] = true; g += 25; } }); if (g){ S.xp += g; toast('+' + g + ' XP pelo vídeo'); } save(); render(); }, onClose:() => {}}); }));
 }
 /* ---------- trilha ---------- */
 function nextUnit(){ return UNITS.find(u => !unitDone(u)); }
@@ -5006,6 +5924,7 @@ function rUnit(){
   const u = getU(view.u); const g0 = u.id === 'ar' ? null : gate(u); if (g0){ view = {name:'trail'}; render(); lockModal(u, g0); return; } let h = '<div class="hdr"><button class="back" id="bk">←</button><div class="grow"><div class="sub">' + (u.id === 'ar' ? 'Treino livre' : u.project ? 'Projeto' : 'Unidade') + '</div><h2 style="margin:0">' + u.icon + ' ' + esc(u.title) + '</h2></div></div>';
   const first = u.steps.findIndex((s, i) => !S.done[stepKey(u, i)]);
   h += '<div class="card"><div class="row"><div class="grow"><b>' + unitCount(u) + '/' + u.steps.length + '</b> exercícios feitos</div>' + '<button class="btn" id="go">' + (first < 0 ? '🔁 Refazer exercícios' : unitCount(u) ? '▶ Continuar' : '▶ Ir pros exercícios') + '</button></div></div>';
+  if (window.AULAS && AULAS[u.id]) h += '<button class="btn" id="saula" style="margin-top:14px">🎬 Aula na lousa' + (S.aulas && S.aulas[u.id] ? ' ✓' : '') + '</button><div class="sub" style="margin:4px 0 0">Explicação do zero, com desenho e narração. Faça antes dos exercícios.</div>';
   h += '<h3 style="margin-top:16px">📖 Aula rápida</h3><div class="sub">Edite os exemplos e toque em ▶ pra ver o que acontece.</div>';
   u.learn.forEach((l, i) => { h += '<div class="learn"><h3>' + esc(l.h) + '</h3><div class="q">' + l.p + '</div>' + partsHtml(l) + '<div id="ex' + i + '"></div>' + (l.tip ? '<div class="tipbox">💡 ' + l.tip + '</div>' : '') + '</div>'; });
   h += '<div style="margin:14px 0"><button class="btn" id="go2">▶ ' + (first < 0 ? 'Refazer exercícios' : 'Começar exercícios') + '</button></div>';
@@ -5013,6 +5932,7 @@ function rUnit(){
   u.steps.forEach((s, i) => { h += '<button class="unit' + (stepLocked(u, i) ? ' lk' : '') + '" data-i="' + i + '"><div class="big">' + (S.done[stepKey(u, i)] ? '✅' : stepLocked(u, i) ? '🔒' : (i + 1)) + '</div><div class="grow"><div class="t">' + esc(s.t || (s.k === 'quiz' ? 'Pergunta' : 'Adivinhe a saída')) + '</div><div class="badge-n">' + ({quiz:'quiz', predict:'o que aparece?', code:s.label || 'código'})[s.k] + '</div></div></button>'; });
   root.innerHTML = h;
   $('#bk').addEventListener('click', () => go({name:'trail'}));
+  if ($('#saula')) $('#saula').addEventListener('click', () => { Lousa.play(AULAS[u.id], {accent:'#4ade80', onDone:() => { S.aulas = S.aulas || {}; if (!S.aulas[u.id]){ S.aulas[u.id] = true; S.xp += 25; toast('+25 XP pela aula'); } save(); render(); }, onClose:() => {}}); });
   const start = idx => stepLocked(u, idx) ? toast('🔒 Faça o exercício anterior') : go({name:'step', u: u.id, i: idx});
   const f = first < 0 ? 0 : first;
   $('#go').addEventListener('click', () => start(f)); $('#go2').addEventListener('click', () => start(f));
