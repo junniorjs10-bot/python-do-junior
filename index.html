@@ -4806,7 +4806,9 @@ var CSS=[
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 var root=document.createElement('div');root.id='lsa';document.body.appendChild(root);
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-var voice=null,venv=null;function pick(){try{var v=speechSynthesis.getVoices()||[];voice=v.filter(function(x){return /^pt[-_]BR/i.test(x.lang)})[0]||v.filter(function(x){return /^pt/i.test(x.lang)})[0]||null;venv=v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}catch(e){}}
+var voice=null,venv=null;function vsc(x){var n=x.name||'',s=0;if(/natural|neural|online/i.test(n))s+=50;if(/google/i.test(n))s+=20;if(/francisca|antonio|thalita|luciana|felipe|vitoria|maria|daniel/i.test(n))s+=10;if(!x.localService)s+=5;if(/^pt[-_]BR/i.test(x.lang))s+=100;return s}
+function ptv(){var v=[];try{v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^pt/i.test(x.lang)})}catch(e){}return v.sort(function(a,b){return vsc(b)-vsc(a)})}
+function pick(){try{var v=speechSynthesis.getVoices()||[],p=ptv(),sv=null;try{sv=localStorage.getItem('lousa-voice')}catch(e){}voice=(sv&&p.filter(function(x){return x.name===sv})[0])||p[0]||null;venv=v.filter(function(x){return /^en[-_]US/i.test(x.lang)}).sort(function(a,b){return vsc(b)-vsc(a)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}catch(e){}}
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 var pref={rate:1,mute:false};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem('lousa-pref')||'{}'))}catch(e){}
 function sp(){try{localStorage.setItem('lousa-pref',JSON.stringify(pref))}catch(e){}}
@@ -4874,7 +4876,7 @@ function play(aula,o){o=o||{};stop();
  document.getElementById('lsq').onclick=function(){if(playing){playing=false;gen++;clearTimeout(timer);cancel();this.textContent='▶ Continuar'}else{playing=true;this.textContent='⏸ Pausar';if(!hold)say(steps[i][steps[i].length-1])}};
  document.getElementById('lsn').onclick=function(){gen++;clearTimeout(timer);cancel();next()};
  document.getElementById('lsv').onclick=function(){gen++;clearTimeout(timer);cancel();prev()};
- document.getElementById('lst').onclick=function(){var m='';try{var v=speechSynthesis.getVoices()||[];var pt=v.filter(function(x){return /^pt/i.test(x.lang)});m='Vozes no aparelho: '+v.length+' (português: '+(pt.length?pt.map(function(x){return x.name}).join(', '):'nenhuma')+').';var q=new SpeechSynthesisUtterance('Olá! Se você está ouvindo isso, a voz funciona.');q.lang='pt-BR';if(voice)q.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(q)}catch(e){m='Este navegador não tem voz (speechSynthesis).'}Cp.textContent=m+' Se não ouviu nada, aumente o volume.'};
+ document.getElementById('lst').onclick=function(){var m='';try{var p=ptv();if(!p.length){m='Este aparelho não tem voz em português. Instale uma em Configurações > Idioma > Saída de texto para voz.'}else{var i=Math.max(0,p.indexOf(voice))+1;if(i>=p.length)i=0;voice=p[i];try{localStorage.setItem('lousa-voice',voice.name)}catch(e){}m='Voz '+(i+1)+' de '+p.length+': '+voice.name+'. Toque de novo para trocar.';var q=new SpeechSynthesisUtterance('Olá! Esta é a voz número '+(i+1)+'. Gostou?');q.lang='pt-BR';q.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(q)}}catch(e){m='Este navegador não tem voz.'}Cp.textContent=m};
  document.getElementById('lsm').onclick=function(){pref.mute=!pref.mute;sp();this.textContent=pref.mute?'🔇':'🔊';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
  document.getElementById('lsr').onclick=function(){pref.rate=pref.rate>=1.5?1:pref.rate+0.25;sp();this.textContent=pref.rate+'x';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
  next()}
@@ -4901,7 +4903,9 @@ var root=document.createElement('div');root.id='sb';document.body.appendChild(ro
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 var NS='http://www.w3.org/2000/svg';var TT=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('tts').then(function(t){TT=t||null}).catch(function(){})}catch(e){}
 function SV(t,a){var e=document.createElementNS(NS,t);for(var k in (a||{}))e.setAttribute(k,a[k]);return e}
-var voice=null,venv=null;function pick(){try{var v=speechSynthesis.getVoices()||[];voice=v.filter(function(x){return /^pt[-_]BR/i.test(x.lang)})[0]||v.filter(function(x){return /^pt/i.test(x.lang)})[0]||null;venv=v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}catch(e){}}
+var voice=null,venv=null;function vsc(x){var n=x.name||'',s=0;if(/natural|neural|online/i.test(n))s+=50;if(/google/i.test(n))s+=20;if(/francisca|antonio|thalita|luciana|felipe|vitoria|maria|daniel/i.test(n))s+=10;if(!x.localService)s+=5;if(/^pt[-_]BR/i.test(x.lang))s+=100;return s}
+function ptv(){var v=[];try{v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^pt/i.test(x.lang)})}catch(e){}return v.sort(function(a,b){return vsc(b)-vsc(a)})}
+function pick(){try{var v=speechSynthesis.getVoices()||[],p=ptv(),sv=null;try{sv=localStorage.getItem('lousa-voice')}catch(e){}voice=(sv&&p.filter(function(x){return x.name===sv})[0])||p[0]||null;venv=v.filter(function(x){return /^en[-_]US/i.test(x.lang)}).sort(function(a,b){return vsc(b)-vsc(a)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}catch(e){}}
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 var pref={rate:1,mute:false};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem('lousa-pref')||'{}'))}catch(e){}
 function sp(){try{localStorage.setItem('lousa-pref',JSON.stringify(pref))}catch(e){}}
@@ -5101,7 +5105,7 @@ function play(aula,o){
  document.getElementById('sv').onclick=function(){gen++;clearTimeout(timer);cancel();prev()};
  document.getElementById('sm').onclick=function(){pref.mute=!pref.mute;sp();this.textContent=pref.mute?'🔇':'🔊';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
  document.getElementById('sr').onclick=function(){pref.rate=pref.rate>=1.5?1:pref.rate+0.25;sp();this.textContent=pref.rate+'x';gen++;clearTimeout(timer);cancel();if(playing&&!hold)say(steps[i][steps[i].length-1])};
- document.getElementById('st').onclick=function(){var m='';try{var v=speechSynthesis.getVoices()||[];var pt=v.filter(function(x){return /^pt/i.test(x.lang)});m='Vozes no aparelho: '+v.length+' (português: '+(pt.length?pt.map(function(x){return x.name}).join(', '):'nenhuma')+').';var q=new SpeechSynthesisUtterance('Olá! Se você está ouvindo isso, a voz funciona.');q.lang='pt-BR';if(voice)q.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(q)}catch(e){m='Este navegador não tem voz.'}Cp.textContent=m};
+ document.getElementById('st').onclick=function(){var m='';try{var p=ptv();if(!p.length){m='Este aparelho não tem voz em português. Instale uma em Configurações > Idioma > Saída de texto para voz.'}else{var i=Math.max(0,p.indexOf(voice))+1;if(i>=p.length)i=0;voice=p[i];try{localStorage.setItem('lousa-voice',voice.name)}catch(e){}m='Voz '+(i+1)+' de '+p.length+': '+voice.name+'. Toque de novo para trocar.';var q=new SpeechSynthesisUtterance('Olá! Esta é a voz número '+(i+1)+'. Gostou?');q.lang='pt-BR';q.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(q)}}catch(e){m='Este navegador não tem voz.'}Cp.textContent=m};
  next()}
 function stop(){base.stop();if(window.__scribeCur){window.__scribeCur.stop();window.__scribeCur=null}}
 window.Lousa={play:play,stop:stop};
